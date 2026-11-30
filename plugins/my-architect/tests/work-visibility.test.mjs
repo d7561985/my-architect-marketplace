@@ -10,7 +10,7 @@ import vm from 'node:vm';
 const plugin = fileURLToPath(new URL('../', import.meta.url));
 const script = join(plugin, 'scripts/workflow-contract.mjs');
 const read = path => readFileSync(join(plugin, path), 'utf8');
-const block = '<!-- my-architect:owner-decisions -->\n## Owner decisions\n';
+const block = '<!-- my-architect:owner-decisions -->\n## Owner decisions\n<!-- my-architect:practices -->\n## Working practices and lessons\n';
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'architect-workflow-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -36,7 +36,7 @@ test('startup check is read-only and an explicit reviewed receipt becomes quiet 
   assert.equal(result.status, 0, result.stderr);
   const receipt = JSON.parse(readFileSync(join(root, '.architect/agent-workflow.json'), 'utf8'));
   assert.equal(receipt.projectId, 'sample');
-  assert.equal(receipt.contractVersion, 2);
+  assert.equal(receipt.contractVersion, 3);
   assert.equal(receipt.authoritySource, 'Owner task accepted in current session');
   assert.equal(receipt.instructionHashes['AGENTS.md'].length, 64);
   assert.equal(run(root, 'check').stdout, '');
@@ -145,4 +145,23 @@ test('a version 1 receipt and an instruction file without the owner-decisions bl
   rmSync(join(root, 'CLAUDE.md'));
   assert.equal(record(root).status, 0);
   assert.equal(run(root, 'check').stdout, '');
+});
+
+// covers: FR-105 — contract 3 asks once for the practices block and keeps reminding while a file lacks it.
+test('a version 2 receipt and an instruction file without the practices block each get a reminder', t => {
+  const root = fixture(t);
+  assert.equal(record(root).status, 0);
+  const path = join(root, '.architect/agent-workflow.json');
+  const current = JSON.parse(readFileSync(path, 'utf8'));
+  writeFileSync(path, JSON.stringify({ ...current, contractVersion: 2 }));
+  assert.match(run(root, 'check').stdout, /contract changed.*version 3.*practices/i);
+  assert.equal(record(root).status, 0);
+  assert.equal(run(root, 'check').stdout, '');
+  writeFileSync(join(root, 'AGENTS.md'), '# Local rules\n<!-- my-architect:owner-decisions -->\n## Owner decisions\n');
+  assert.equal(record(root).status, 0);
+  const missing = run(root, 'check').stdout;
+  assert.match(missing, /Practices block is missing in AGENTS\.md\./);
+  assert.doesNotMatch(missing, /Owner-decisions block is missing/);
+  assert.doesNotMatch(missing, /missing in CLAUDE\.md/);
+  assert.match(missing, /lesson/i);
 });

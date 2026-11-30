@@ -12,7 +12,7 @@ node "<resolved-plugin-directory>/scripts/workflow-contract.mjs" check
 
 Проектный `.architect/agent-workflow.json` хранит `contractVersion:1`, точный `projectId`, `authoritySource`, дату и hashes проверенных `AGENTS.md`/`CLAUDE.md`. Это квитанция адресного пересмотра локальных инструкций, не доказательство прав, свежего сервера, завершённой миграции или истинности текста. Нет квитанции/иная версия/изменился hash → проверь только применимую дельту, не повторяй весь аудит проекта. Ошибка или future schema сохраняются для разбора; не перезаписывай их ради тишины хука.
 
-Договор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока.
+Договор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока. Договор версии 3 так же добавил блок «Working practices and lessons» (шаг 3): квитанция версии 1 или 2 даёт одно напоминание, отсутствие любого из двух маркеров — своё.
 
 1. Прочитай текущий запрос, сохранённый checkpoint/принятые owner rules и обе локальные инструкции, если они есть. Установи точный pid по setup. Найди конкретное противоречие, например сгенерированное агентом «owner сам ставит эпики в очередь» при прямом поручении самостоятельно вести реализацию и её видимость.
 2. Исправь только доказанно устаревшее правило, с источником принятого поручения и причиной. Прямое актуальное поручение владельца имеет приоритет над противоречащей старой локальной памяткой: не требуй повторного разрешения или доказательства её авторства, если новое указание однозначно. Сохрани остальные реальные ограничения владельца: read-only, release/deploy approval, запрет новых направлений, пределы данных/доступа. Новый плагин сам по себе их не отменяет. Если актуального разрешения недостаточно и происхождение запрета неизвестно, либо актуальные указания реально конфликтуют, задай один конкретный вопрос о зависимом действии; независимая разрешённая работа продолжается. Не объявляй любое неудобное правило «сгенерированным».
@@ -26,6 +26,16 @@ node "<resolved-plugin-directory>/scripts/workflow-contract.mjs" check
    - The level and reach of a new user-visible setting, style, rule or policy (where it lives: product, project, a group inside a project, a single item; what it applies to) is the owner's decision. Take it from the owner's words, notes and accepted specs; the current code only shows how things are now.
    - Without the owner's words: one question with options and consequences before the mockup, asked on its own when presenting, never a "decided by default" line. A new epic carries the level-and-reach line («Уровень и охват») with the owner's quote, or an open `OQ` requirement.
    - Canonical rule: my-architect skills — design, section 1; myarchitect references/solution-discovery.md and Workflow Z.
+   ```
+
+   Рядом — блок «Working practices and lessons» (договор версии 3): общие практики живут в скиле [practices](../../practices/SKILL.md), а новый урок или правило проходит [маршрут по уровням](../../practices/references/lesson-routing.md). Добавляй его так же: в используемые проектом AGENTS.md и CLAUDE.md, где маркера `<!-- my-architect:practices -->` ещё нет, без дубля и без записи в личный файл пользователя.
+
+   ```markdown
+   <!-- my-architect:practices -->
+   ## Working practices and lessons
+   - General working practices (task size, owner questions, verification and acceptance, facts and numbers, architecture): my-architect skill `practices`. The owner's direct words and this file take precedence.
+   - A new lesson or rule ("remember", "lesson", "rule"): route it by level before writing — general practice (plugin), personal (the owner's personal instruction file), project (this file and its AGENTS.md/CLAUDE.md twin) or tool. Say where it already lives, or that it is not in the general practices yet and propose adding it; write only after the owner's yes.
+   - A rule repeated in two or more projects is proposed for the plugin's general practices. Canonical route: my-architect skill practices, references/lesson-routing.md.
    ```
 4. После смысловой сверки и reread сохрани квитанцию с настоящим источником разрешения (`authoritySource`), не выдуманной ссылкой:
 
