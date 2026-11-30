@@ -87,6 +87,8 @@ test('a rule repeated in two or more projects is proposed for the plugin and con
   assert.match(section, /список проектов-источников/);
   assert.match(section, /решение «это одно и то же правило» принимает модель, а не совпадение слов/);
   assert.match(section, /Противоречие между проектами[^\n]*вопрос владельцу/);
+  assert.match(section, /исключение из <правило>/);
+  assert.match(section, /следующая сверка не поднимала его заново/);
   assert.match(skill, /повторяется в двух и более проектах, предлагай поднять в эти практики/);
 });
 
