@@ -115,6 +115,8 @@ plugins/my-architect/
 
 **Skill `design` (design sessions):** uses global product discovery and complete addressed current/base/proposed context. The agent chooses a proportionate explanation, diagram and plan, reuses applicable decisions and asks about real unresolved product choices. Specs follow one project canon with a Source summary on the work node; simple work does not require a separate plan file. The skill is derived from `superpowers:brainstorming` v5.1.0 (MIT), but external planning/testing skills are optional extensions.
 
+**Skill `practices` (general working practices):** triggers when sizing, planning or reporting work, asking the owner a decision, calling something done, stating that something exists or not, giving numbers, designing how free-text human input is handled, changing production or recording a lesson ("запомни", "lesson learned"). Practices that recurred across many projects, written without personal or project details: task size and pace (including a one-line deadline and first show for work over ~2 h, and naming who pays before paid calls), questions and messages to the owner, verification and acceptance, facts and numbers, architecture. A new lesson or rule is routed by level — general practice, personal, project or tool — proposed in one line and written only after the owner's yes; a rule repeated in two or more projects is proposed for the plugin. `/my-architect:init` adds a short marked block pointing to it in the project's `AGENTS.md` and `CLAUDE.md`. Paired evals (`skills/practices/evals/`) compare behaviour with and without the skill.
+
 Дополнительные инструкции в проектный `CLAUDE.md` (имеют высший приоритет и усиливают выбор нужного skill'а). Строку `pid` ниже агент сохраняет при `/my-architect:init`; вручную искать ID не требуется:
 
 ```
@@ -220,7 +222,7 @@ This plugin uses semantic versioning. The current version is in [`plugins/my-arc
 
 ## Maintaining this repository
 
-This repo is a Claude Code plugin marketplace — a thin distribution layer. There is one plugin (`my-architect`) with three skills (`myarchitect`, `recursive-context`, and `design`), commands, agents, hooks and project traceability scripts. The skill content (`SKILL.md`) lives here as the **single source of truth** — do not maintain copies in `~/.claude/skills/` or in the private product repo.
+This repo is a Claude Code plugin marketplace — a thin distribution layer. There is one plugin (`my-architect`) with four skills (`myarchitect`, `recursive-context`, `design` and `practices`), commands, agents, hooks and project traceability scripts. The skill content (`SKILL.md`) lives here as the **single source of truth** — do not maintain copies in `~/.claude/skills/` or in the private product repo.
 
 ### Repo layout
 
