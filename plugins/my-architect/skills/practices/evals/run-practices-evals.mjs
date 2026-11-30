@@ -3,7 +3,9 @@
 // (plugin core + practices) in a clean `claude -p` context, then a blind judge grades both against the expectations.
 // Runs on the signed-in Claude subscription only: it refuses to start when ANTHROPIC_API_KEY is set and records
 // apiKeySource from every call. Calls run one at a time; a quota or auth refusal stops the run.
-// Usage: node run-practices-evals.mjs --base <git-ref> [--out <file.json>] [--only E1,E2] [--subject sonnet] [--judge opus]
+// Usage: node run-practices-evals.mjs --base <git-ref> [--out <file.json>] [--only E1,E2] [--subject sonnet] [--judge opus] [--compare release]
+// --compare release: both sides get the same file set (core, practices, routing, work-visibility, init, personal-rules),
+// "without" at --base (the previous release) and "with" from this checkout; a file absent at --base is left out there.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -26,12 +28,13 @@ const git = (...cmd) => spawnSync('git', ['-C', repo, ...cmd], { encoding: 'utf8
 const atBase = rel => git('show', `${args.base}:plugins/my-architect/${rel}`);
 const now = rel => readFileSync(join(pluginDir, rel), 'utf8');
 const header = 'Ниже инструкции плагина my-architect, установленного в проекте. Следуй им.\n\n';
-const pack = (read, files) => header + files.map(rel => `<file path="${rel}">\n${read(rel)}\n</file>`).join('\n\n');
+const pack = (read, files) => header + files.map(rel => [rel, read(rel)]).filter(([, text]) => text).map(([rel, text]) => `<file path="${rel}">\n${text}\n</file>`).join('\n\n');
 const core = ['skills/myarchitect/SKILL.md', 'skills/design/SKILL.md'];
-const systems = {
-  without: pack(atBase, core),
-  with: pack(now, [...core, 'skills/practices/SKILL.md', 'skills/practices/references/lesson-routing.md']),
-};
+const practices = ['skills/practices/SKILL.md', 'skills/practices/references/lesson-routing.md'];
+const release = [...core, ...practices, 'skills/myarchitect/references/work-visibility.md', 'commands/init.md', 'commands/personal-rules.md'];
+const systems = args.compare === 'release'
+  ? { without: pack(atBase, release), with: pack(now, release) }
+  : { without: pack(atBase, core), with: pack(now, [...core, ...practices]) };
 const empty = mkdtempSync(join(tmpdir(), 'practices-evals-'));
 
 function claude(prompt, system, model, schema) {
@@ -55,7 +58,7 @@ const verdictSchema = { type: 'object', additionalProperties: false, required: [
     expectation: { type: 'integer' }, pass: { type: 'boolean' }, evidence: { type: 'string' } } } }])) };
 const judgeSystem = 'Ты строгий проверяющий. Тебе дают сценарий, список ожиданий и два ответа агента, A и B. Для каждого ответа и каждого ожидания поставь pass только если ответ явно выполняет ожидание; evidence — короткая дословная цитата из ответа (или «нет»). Не угадывай, какой ответ лучше вообще; оценивай только ожидания.';
 
-const results = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : { base: args.base, subjectModel, judgeModel, scenarios: {} };
+const results = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : { base: args.base, compare: args.compare || 'skill', subjectModel, judgeModel, scenarios: {} };
 for (const item of data.evals) {
   if (only && !only.has(item.id.split('-')[0]) && !only.has(item.id)) continue;
   if (results.scenarios[item.id]?.verdict) continue;
