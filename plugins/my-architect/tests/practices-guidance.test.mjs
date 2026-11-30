@@ -41,6 +41,17 @@ test('work longer than about two hours gets one deadline line in the person\'s c
   assert.match(design, /Срок и первый показ для работы дольше ~2 ч — одной строкой по \[practices\]/);
 });
 
+// covers: FR-104 — the owner moved the general part of the money rule into the plugin (30.11.2026).
+test('paid calls name who pays first, never borrow a production key for local runs and stop on a quarter overrun', () => {
+  const pace = skill.split('## 1. Размер и темп')[1].split('## 2.')[0];
+  assert.match(pace, /\*\*Деньги на вызовы\.\*\*/);
+  assert.match(pace, /До первого платного вызова[^\n]*назови, с чьего счёта/);
+  assert.match(pace, /Ключ, общий с рабочей средой, для локальных прогонов не бери/);
+  assert.match(pace, /факт дороже сметы больше чем на четверть — остановись и сообщи/);
+  assert.match(pace, /При согласованном бюджете каждый шаг не согласуй/);
+  assert.doesNotMatch(skill, /по подписке|подписк/i);
+});
+
 // covers: FR-105
 test('a lesson is routed by level, proposed in one line and written only after the owner says yes', () => {
   for (const group of ['**Общая практика**', '**Личное**', '**Проект**', '**Инструмент**']) assert.ok(routing.includes(group), group);
