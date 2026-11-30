@@ -52,6 +52,16 @@ test('paid calls name who pays first, never borrow a production key for local ru
   assert.doesNotMatch(skill, /по подписке|подписк/i);
 });
 
+// covers: FR-104 — the owner moved git isolation and delegation into the plugin (30.11.2026).
+test('code work runs in its own copy with only its own files, and the main thread delegates and verifies', () => {
+  const pace = skill.split('## 1. Размер и темп')[1].split('## 2.')[0];
+  assert.match(pace, /\*\*Своя рабочая копия\.\*\*[^\n]*git worktree/);
+  assert.match(pace, /только свои файлы/);
+  assert.match(pace, /абсолютн/);
+  assert.match(pace, /\*\*Основной разговор сводит и проверяет\.\*\*[^\n]*субагент/);
+  assert.match(pace, /Большие файлы субагент пишет на диск/);
+});
+
 // covers: FR-105
 test('a lesson is routed by level, proposed in one line and written only after the owner says yes', () => {
   for (const group of ['**Общая практика**', '**Личное**', '**Проект**', '**Инструмент**']) assert.ok(routing.includes(group), group);
