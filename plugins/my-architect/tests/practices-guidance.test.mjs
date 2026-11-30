@@ -70,6 +70,7 @@ test('a lesson is routed by level, proposed in one line and written only after t
   assert.match(routing, /общее «запомни» разрешает запомнить, но не выбирает место за него/);
   assert.match(routing, /Признаки указывают на две группы — раздели правило/);
   assert.match(routing, /Память хоста[^\n]*не заменяет место правила/);
+  assert.match(routing, /Урок проекта \(правило из прошлого инцидента\) — в файл уроков проекта[^\n]*`@docs\/agent-lessons\.md`/);
   assert.match(skill, /пиши только после «да» владельца/);
   const fence = visibility.split('```markdown\n   ' + marker)[1].split('```')[0];
   assert.match(fence, /## Working practices and lessons/);

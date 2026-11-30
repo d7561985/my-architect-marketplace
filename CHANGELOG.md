@@ -11,7 +11,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - Workflow contract version 4: `AGENTS.md`, tracked by git, is the project rules canon read by both agents; `CLAUDE.md` imports it with a line `@AGENTS.md` and keeps only Claude-specific lines, so the plugin blocks live once. `workflow-contract.mjs check` counts blocks found through that import and reports a `CLAUDE.md` that does not import `AGENTS.md`, an `AGENTS.md` ignored by git, or one larger than 32 KiB (Codex reads no further). `/my-architect:init` shows diverged files and proposes a semantic merge, written only after the owner's yes; a Claude-only project is not nagged.
-- Lesson routing: a personal rule goes into the personal-rules canon and reaches the agents through `/my-architect:personal-rules`; a project rule goes into `AGENTS.md`.
+- Lesson routing: a personal rule goes into the personal-rules canon and reaches the agents through `/my-architect:personal-rules`; a project rule goes into `AGENTS.md`; a project lesson goes into the project lessons file (for example `docs/agent-lessons.md`, imported by `CLAUDE.md` and pointed to from `AGENTS.md`), and lessons kept in host memory move there after a review of each.
 - The evals runner gains `--compare release` (same file set at the previous release and now). Three new scenarios (personal lesson, project rule canon, diverged files at init): 12/12 against 8/12 on 3.2.0.
 
 ## [3.2.0] — 2026-11-30
