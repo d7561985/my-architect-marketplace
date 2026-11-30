@@ -50,6 +50,7 @@ test('check and diff are read-only; apply needs --yes and writes only its own bl
     assert.ok(text.startsWith(before), `${file} keeps its own text`);
     assert.equal(text.split(begin).length, 2, `${file} has one block`);
     assert.match(text, /- Answer in the user's language\./);
+    assert.match(text, /# Ядро общих практик/, `${file} carries the always-on core of the general practices`);
     assert.ok(text.trimEnd().endsWith(end));
   }
   assert.match(readFileSync(join(root, '.codex/AGENTS.md'), 'utf8'), /## Private context\n- Never move this section\./);
@@ -97,4 +98,17 @@ test('the personal-rules command and init describe show-then-yes delivery and th
   assert.match(visibility, /\*\*Канон правил проекта — `AGENTS\.md` в git \(договор версии 4\)\.\*\*/);
   assert.match(visibility, /Если оба файла есть и расходятся, не сливай молча/);
   assert.match(read('commands/init.md'), /Contract 4 makes `AGENTS\.md`, tracked by git, the project rules canon/);
+});
+
+// covers: FR-108 — the always-on practices core comes from the installed plugin; a plugin update makes the block stale.
+test('the block carries the plugin core and goes stale when the core changes', t => {
+  const root = home(t);
+  const core = join(root, 'core.md');
+  writeFileSync(core, '# Ядро общих практик\n- One rule.\n');
+  const withCore = (...args) => spawnSync(process.execPath, [script, ...args, '--source', join(root, 'agent-rules/personal.md'), '--core', core],
+    { cwd: root, encoding: 'utf8', env: { ...process.env, HOME: root, CODEX_HOME: '' } });
+  assert.equal(withCore('apply', '--yes').status, 0);
+  assert.match(readFileSync(join(root, '.claude/CLAUDE.md'), 'utf8'), /- One rule\./);
+  writeFileSync(core, '# Ядро общих практик\n- One rule, refined.\n');
+  assert.match(withCore('check').stdout, /\.claude\/CLAUDE\.md: stale/);
 });

@@ -95,7 +95,7 @@ test('a rule repeated in two or more projects is proposed for the plugin and con
 // covers: NFR-025
 test('practices text in the public plugin carries no personal or project-identifying details', () => {
   const dir = new URL('../skills/practices/', import.meta.url);
-  const files = ['SKILL.md', 'references/lesson-routing.md', 'evals/RUBRIC.md', 'evals/practices-evals.json'];
+  const files = ['SKILL.md', 'core.md', 'references/lesson-routing.md', 'evals/RUBRIC.md', 'evals/practices-evals.json'];
   const extra = readdirSync(new URL('evals/', dir)).filter(name => name.endsWith('.md')).map(name => `evals/${name}`);
   const texts = [...new Set([...files, ...extra])].map(name => [name, readFileSync(new URL(name, dir), 'utf8')]);
   texts.push(['work-visibility practices block', visibility.split('```markdown\n   ' + marker)[1].split('```')[0]]);

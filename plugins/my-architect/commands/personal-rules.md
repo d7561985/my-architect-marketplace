@@ -2,7 +2,7 @@
 description: Deliver your personal rules from one private file into Claude Code and Codex instruction files, shown first and written only after your yes
 ---
 
-Personal rules are the user's own preferences that hold across their projects (who pays for model calls, commit attribution, writing style, tool choices). Their canon is **one file in a private git repository** the user owns; this command copies it into the instruction files of the agents installed on this machine, inside a marked block. General practices come with the plugin (`practices` skill), and project rules live in the project's `AGENTS.md`; neither goes into the personal file. See `skills/practices/references/lesson-routing.md`.
+Personal rules are the user's own preferences that hold across their projects (who pays for model calls, commit attribution, writing style, tool choices). Their canon is **one file in a private git repository** the user owns; this command copies it into the instruction files of the agents installed on this machine, inside a marked block, together with the short always-on core of the general practices (`skills/practices/core.md` of the installed plugin). The core is there because a skill loads only when the agent calls it: live sessions without it followed the practices noticeably worse. A plugin update that changes the core makes `check` report the block as stale. General practices come with the plugin (`practices` skill), and project rules live in the project's `AGENTS.md`; neither goes into the personal file. See `skills/practices/references/lesson-routing.md`.
 
 Run only when the user asked for it (this command, "set up my rules on this machine", "update my personal rules"). Never from hooks, never as a side effect of other work.
 

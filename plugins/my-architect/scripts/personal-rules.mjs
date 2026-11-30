@@ -2,9 +2,12 @@
 // Delivers one personal-rules file into the user's agent instruction files inside a marked block.
 // check and diff are read-only; apply writes only with --yes, only between its own markers, with a backup.
 // It never runs from hooks and never touches text outside its block. No network.
-// Usage: personal-rules.mjs check|diff|apply --source <file> [--yes] [--claude <file>] [--codex <file>]
+// The block also carries the always-on core of the general practices from the installed plugin
+// (skills/practices/core.md next to this script, or --core <file>), so a plugin update makes the block stale.
+// Usage: personal-rules.mjs check|diff|apply --source <file> [--yes] [--claude <file>] [--codex <file>] [--core <file>]
 import { lstatSync, readFileSync, writeFileSync, renameSync, unlinkSync, realpathSync, existsSync } from 'node:fs';
 import { join, dirname, relative, isAbsolute } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { createHash, randomUUID } from 'node:crypto';
 
@@ -19,12 +22,12 @@ function parse(argv) {
   while (rest.length) {
     const flag = rest.shift();
     if (flag === '--yes') { options.yes = true; continue; }
-    if (!['--source', '--claude', '--codex'].includes(flag)) throw new Error(`unknown option ${flag}`);
+    if (!['--source', '--claude', '--codex', '--core'].includes(flag)) throw new Error(`unknown option ${flag}`);
     const value = rest.shift();
     if (!value || value.startsWith('--')) throw new Error(`${flag} needs a value`);
     options[flag.slice(2)] = value;
   }
-  if (!['check', 'diff', 'apply'].includes(action)) throw new Error('Usage: personal-rules.mjs check|diff|apply --source <file> [--yes] [--claude <file>] [--codex <file>]');
+  if (!['check', 'diff', 'apply'].includes(action)) throw new Error('Usage: personal-rules.mjs check|diff|apply --source <file> [--yes] [--claude <file>] [--codex <file>] [--core <file>]');
   if (!options.source) throw new Error('--source <personal rules file> is required');
   return { action, options };
 }
@@ -87,7 +90,9 @@ function write(item) {
 try {
   const { action, options } = parse(process.argv.slice(2));
   const sourcePath = isAbsolute(options.source) ? options.source : join(process.cwd(), options.source);
-  const text = readBounded(sourcePath, 64 * 1024);
+  const corePath = options.core ? (isAbsolute(options.core) ? options.core : join(process.cwd(), options.core)) : join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'practices', 'core.md');
+  const core = existsSync(corePath) ? readBounded(corePath, 16 * 1024) : '';
+  const text = readBounded(sourcePath, 64 * 1024).trimEnd() + (core ? '\n\n' + core.trimEnd() : '') + '\n';
   const source = { path: sourcePath, text, sha: createHash('sha256').update(text.trimEnd()).digest('hex') };
   const items = targets(options).map(target => plan(target, source));
   if (action === 'check') {
