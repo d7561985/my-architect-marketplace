@@ -4,10 +4,12 @@ import { lstatSync, readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSy
 import { join, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 const root = resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
-const contractVersion = 2;
+const contractVersion = 3;
 const instructionNames = ['AGENTS.md', 'CLAUDE.md'];
-// Contract 2: AGENTS.md/CLAUDE.md carry the short owner-decisions block (work-visibility.md, step 3).
+// Contract 2: AGENTS.md/CLAUDE.md carry the short owner-decisions block; contract 3 adds the practices block (work-visibility.md, step 3).
 const ownerDecisionsMarker = '<!-- my-architect:owner-decisions -->';
+const practicesMarker = '<!-- my-architect:practices -->';
+const blocks = [['Owner-decisions', ownerDecisionsMarker], ['Practices', practicesMarker]];
 const folder = join(root, '.architect');
 const path = join(folder, 'agent-workflow.json');
 function stat(path) {
@@ -41,7 +43,7 @@ function inspect() {
   return { projectId, instructions, instructionHashes, receipt, raw };
 }
 function context(reason) {
-  const message = `<architect-workflow>\n${reason}\nRead myarchitect references/work-visibility.md. Reconcile only stale agent-generated AGENTS.md/CLAUDE.md rules against evidenced current owner instructions; preserve real restrictions. Accepted work must become visible through proportional work, enqueue/claim and truthful progress without another permission round. Keep the short owner-decisions block (work-visibility.md, step 3) in the project's AGENTS.md/CLAUDE.md, never in the user's personal ~/.claude/CLAUDE.md. Record .architect/agent-workflow.json only after this review. This check is read-only; a receipt is not authorization or proof of live board state.\n</architect-workflow>`;
+  const message = `<architect-workflow>\n${reason}\nRead myarchitect references/work-visibility.md. Reconcile only stale agent-generated AGENTS.md/CLAUDE.md rules against evidenced current owner instructions; preserve real restrictions. Accepted work must become visible through proportional work, enqueue/claim and truthful progress without another permission round. Keep the short owner-decisions and practices blocks (work-visibility.md, step 3) in the project's AGENTS.md/CLAUDE.md, never in the user's personal ~/.claude/CLAUDE.md; a new lesson or rule is routed by level under the practices skill and written only after the owner's yes. Record .architect/agent-workflow.json only after this review. This check is read-only; a receipt is not authorization or proof of live board state.\n</architect-workflow>`;
   if (process.env.CURSOR_PLUGIN_ROOT) console.log(JSON.stringify({ additional_context: message }));
   else if (process.env.CLAUDE_PLUGIN_ROOT && !process.env.COPILOT_CLI) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: message } }));
   else console.log(message);
@@ -52,12 +54,13 @@ try {
     if (args.length) throw new Error('check takes no arguments');
     try {
       const { projectId, instructions, instructionHashes, receipt } = inspect();
-      const withoutBlock = instructionNames.filter(name => instructions[name] !== null && !instructions[name].includes(ownerDecisionsMarker));
+      const missing = blocks.map(([label, marker]) => [label, instructionNames.filter(name => instructions[name] !== null && !instructions[name].includes(marker))])
+        .filter(([, names]) => names.length).map(([label, names]) => `${label} block is missing in ${names.join(', ')}.`);
       if (!receipt) context('Workflow review receipt is missing.');
-      else if (receipt.contractVersion !== contractVersion) context('Workflow contract changed (version 2 adds the owner-decisions block); review the upgrade delta.');
+      else if (receipt.contractVersion !== contractVersion) context('Workflow contract changed (version 3 adds the practices block, version 2 the owner-decisions block); review the upgrade delta.');
       else if (projectId && receipt.projectId !== projectId) context('Project identity changed; reconcile the binding before writes.');
       else if (instructionNames.some(name => receipt.instructionHashes[name] !== instructionHashes[name])) context('Local instructions changed since their workflow review.');
-      else if (withoutBlock.length) context(`Owner-decisions block is missing in ${withoutBlock.join(', ')}.`);
+      else if (missing.length) context(missing.join(' '));
     } catch (error) { context(`Invalid or unsupported local workflow state: ${error.message}`); }
   } else if (action === 'record') {
     const options = {};
