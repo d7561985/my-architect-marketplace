@@ -28,7 +28,7 @@ test('the practices skill carries actionable general practices and the lifecycle
   assert.match(read('skills/myarchitect/references/solution-discovery.md'), /подтверждай числами: звёзды, число авторов, коммиты за последний месяц/);
 });
 
-// covers: FR-104 — the owner made «срок и показ» a general rule (OQ-010, 30.11.2026).
+// covers: FR-104 — the owner made «срок и показ» a general rule (30.11.2026).
 test('work longer than about two hours gets one deadline line in the person\'s clock and an early first show', () => {
   const pace = skill.split('## 1. Размер и темп')[1].split('## 2.')[0];
   assert.match(pace, /\*\*Срок и показ — для работы дольше ~2 ч\.\*\*/);
