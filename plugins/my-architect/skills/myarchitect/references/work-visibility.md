@@ -12,9 +12,21 @@ node "<resolved-plugin-directory>/scripts/workflow-contract.mjs" check
 
 Проектный `.architect/agent-workflow.json` хранит `contractVersion:1`, точный `projectId`, `authoritySource`, дату и hashes проверенных `AGENTS.md`/`CLAUDE.md`. Это квитанция адресного пересмотра локальных инструкций, не доказательство прав, свежего сервера, завершённой миграции или истинности текста. Нет квитанции/иная версия/изменился hash → проверь только применимую дельту, не повторяй весь аудит проекта. Ошибка или future schema сохраняются для разбора; не перезаписывай их ради тишины хука.
 
+Договор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока.
+
 1. Прочитай текущий запрос, сохранённый checkpoint/принятые owner rules и обе локальные инструкции, если они есть. Установи точный pid по setup. Найди конкретное противоречие, например сгенерированное агентом «owner сам ставит эпики в очередь» при прямом поручении самостоятельно вести реализацию и её видимость.
 2. Исправь только доказанно устаревшее правило, с источником принятого поручения и причиной. Прямое актуальное поручение владельца имеет приоритет над противоречащей старой локальной памяткой: не требуй повторного разрешения или доказательства её авторства, если новое указание однозначно. Сохрани остальные реальные ограничения владельца: read-only, release/deploy approval, запрет новых направлений, пределы данных/доступа. Новый плагин сам по себе их не отменяет. Если актуального разрешения недостаточно и происхождение запрета неизвестно, либо актуальные указания реально конфликтуют, задай один конкретный вопрос о зависимом действии; независимая разрешённая работа продолжается. Не объявляй любое неудобное правило «сгенерированным».
 3. Сохрани переносимую короткую ссылку в используемых проектом `AGENTS.md`/`CLAUDE.md`: «Accepted implementation work is registered, enqueued and claimed by the agent under myarchitect references/work-visibility.md; preserve explicit owner restrictions. Workflow review: .architect/agent-workflow.json». Не создавай вторую копию всего skill и не правь установленный cache. Если проект использует только один instruction file, достаточно этого файла плюс общего receipt; второй host обязан прочитать binding и этот reference через skill.
+
+   Там же держи короткий блок «Owner decisions» ниже — ссылку-правило, а не копию: канон — [design](../../design/SKILL.md), раздел 1, [solution-discovery.md](solution-discovery.md) и Workflow Z, шаг 1. Добавь его в используемые проектом AGENTS.md и CLAUDE.md (в оба, если в проекте работают и Claude, и Codex), где маркера `<!-- my-architect:owner-decisions -->` ещё нет; существующий блок не дублируй. В личный `~/.claude/CLAUDE.md` пользователя ни плагин, ни агент ничего не пишут: правило проекта живёт в проекте.
+
+   ```markdown
+   <!-- my-architect:owner-decisions -->
+   ## Owner decisions
+   - The level and reach of a new user-visible setting, style, rule or policy (where it lives: product, project, a group inside a project, a single item; what it applies to) is the owner's decision. Take it from the owner's words, notes and accepted specs; the current code only shows how things are now.
+   - Without the owner's words: one question with options and consequences before the mockup, asked on its own when presenting, never a "decided by default" line. A new epic carries the level-and-reach line («Уровень и охват») with the owner's quote, or an open `OQ` requirement.
+   - Canonical rule: my-architect skills — design, section 1; myarchitect references/solution-discovery.md and Workflow Z.
+   ```
 4. После смысловой сверки и reread сохрани квитанцию с настоящим источником разрешения (`authoritySource`), не выдуманной ссылкой:
 
 ```sh

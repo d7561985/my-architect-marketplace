@@ -10,13 +10,14 @@ import vm from 'node:vm';
 const plugin = fileURLToPath(new URL('../', import.meta.url));
 const script = join(plugin, 'scripts/workflow-contract.mjs');
 const read = path => readFileSync(join(plugin, path), 'utf8');
+const block = '<!-- my-architect:owner-decisions -->\n## Owner decisions\n';
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'architect-workflow-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, '.architect'));
   writeFileSync(join(root, '.architect/traceability.json'), JSON.stringify({ projectId: 'sample' }));
-  writeFileSync(join(root, 'AGENTS.md'), '# Local rules\nNever publish without permission.\n');
-  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n');
+  writeFileSync(join(root, 'AGENTS.md'), '# Local rules\nNever publish without permission.\n' + block);
+  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n' + block);
   return root;
 }
 function run(root, ...args) {
@@ -35,7 +36,7 @@ test('startup check is read-only and an explicit reviewed receipt becomes quiet 
   assert.equal(result.status, 0, result.stderr);
   const receipt = JSON.parse(readFileSync(join(root, '.architect/agent-workflow.json'), 'utf8'));
   assert.equal(receipt.projectId, 'sample');
-  assert.equal(receipt.contractVersion, 1);
+  assert.equal(receipt.contractVersion, 2);
   assert.equal(receipt.authoritySource, 'Owner task accepted in current session');
   assert.equal(receipt.instructionHashes['AGENTS.md'].length, 64);
   assert.equal(run(root, 'check').stdout, '');
@@ -106,7 +107,7 @@ test('workflow hook recognizes an AGENTS-only binding and stays silent outside A
   rmSync(join(root, '.architect/traceability.json')); rmSync(join(root, 'CLAUDE.md'));
   const hook = () => spawnSync('bash', [join(plugin, 'hooks/architect-health.sh'), '--workflow'], { cwd: root, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: root, CLAUDE_PLUGIN_ROOT: plugin } });
   assert.equal(hook().stdout, '');
-  writeFileSync(join(root, 'AGENTS.md'), 'my_architect pid: "sample"\n');
+  writeFileSync(join(root, 'AGENTS.md'), 'my_architect pid: "sample"\n' + block);
   const output = hook();
   assert.equal(output.status, 0, output.stderr);
   assert.match(JSON.parse(output.stdout).hookSpecificOutput.additionalContext, /work-visibility\.md/);
@@ -122,4 +123,26 @@ test('written behavior cases cover acceptance, foreign ownership, read-only, reu
   const expected = ['accepted-work-empty-board', 'microfix-reuse-coordinator-child', 'stale-generated-owner-gate', 'actual-owner-restriction', 'read-only-missing-receipt', 'foreign-agent-no-forged-claim', 'source-failure-is-not-approval', 'progress-unsupported-or-timeout'];
   assert.deepEqual(data.evals.map(item => item.id), expected);
   for (const item of data.evals) { assert.ok(item.prompt.length > 100); assert.ok(item.assertions.length >= 3); }
+});
+
+// covers: FR-103 — contract 2 asks once for the owner-decisions block and keeps reminding while a file lacks it.
+test('a version 1 receipt and an instruction file without the owner-decisions block each get a reminder', t => {
+  const root = fixture(t);
+  assert.equal(record(root).status, 0);
+  const path = join(root, '.architect/agent-workflow.json');
+  const current = JSON.parse(readFileSync(path, 'utf8'));
+  writeFileSync(path, JSON.stringify({ ...current, contractVersion: 1 }));
+  assert.match(run(root, 'check').stdout, /contract changed.*owner-decisions/i);
+  assert.equal(record(root).status, 0);
+  assert.equal(run(root, 'check').stdout, '');
+  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n');
+  assert.equal(record(root).status, 0);
+  const missing = run(root, 'check').stdout;
+  assert.match(missing, /Owner-decisions block is missing in CLAUDE\.md\./);
+  assert.doesNotMatch(missing, /missing in AGENTS\.md/);
+  assert.match(missing, /never in the user's personal ~\/\.claude\/CLAUDE\.md/);
+  assert.equal(readFileSync(join(root, 'CLAUDE.md'), 'utf8'), 'my_architect pid: "sample"\n');
+  rmSync(join(root, 'CLAUDE.md'));
+  assert.equal(record(root).status, 0);
+  assert.equal(run(root, 'check').stdout, '');
 });

@@ -4,6 +4,14 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] — 2026-11-30
+
+### Changed
+- The level and reach of a new user-visible setting, style, rule or policy (where it lives: product, project, a group inside a project, a single item; what it applies to) is the owner's decision. `design` section 1, `references/solution-discovery.md`, the decision rubric and **Ask twice** say it comes only from the owner's words, notes and accepted specs, never from how the current code stores it. Without those words the agent asks one question with options before the mockup and asks it on its own when presenting, not as a "decided by default" line under a general approval.
+- Workflow Z, `references/forming-nodes.md` and the `feature-author` agent: an epic that introduces such a setting carries the line `Уровень и охват: <level>, <what it applies to> — «<owner's quote>»`. Without a quote it gets an `OQ` requirement «Уровень и охват <setting>», and no mockup goes for approval while the `OQ` is open.
+- Workflow contract version 2. `/my-architect:init` and the contract upgrade add a short **Owner decisions** block, marked `<!-- my-architect:owner-decisions -->`, to the project's `AGENTS.md` and `CLAUDE.md`; the full rule stays in the skills. A version 1 receipt gets one startup reminder, and `workflow-contract.mjs check` also reminds while an existing instruction file lacks the block. The plugin writes nothing to the user's personal `~/.claude/CLAUDE.md`.
+- Regression tests: documentation contracts for the three rules and executable checks of the contract upgrade and the missing-block reminder. They do not prove how every agent session behaves.
+
 ## [3.0.2] — 2026-11-24
 
 ### Added
