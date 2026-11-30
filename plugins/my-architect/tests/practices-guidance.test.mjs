@@ -28,6 +28,19 @@ test('the practices skill carries actionable general practices and the lifecycle
   assert.match(read('skills/myarchitect/references/solution-discovery.md'), /подтверждай числами: звёзды, число авторов, коммиты за последний месяц/);
 });
 
+// covers: FR-104 — the owner made «срок и показ» a general rule (OQ-010, 30.11.2026).
+test('work longer than about two hours gets one deadline line in the person\'s clock and an early first show', () => {
+  const pace = skill.split('## 1. Размер и темп')[1].split('## 2.')[0];
+  assert.match(pace, /\*\*Срок и показ — для работы дольше ~2 ч\.\*\*/);
+  assert.match(pace, /по часам человека[^\n]*первый показ[^\n]*сверх просьбы[^\n]*во сколько часов/);
+  assert.match(pace, /вилку «глубже \/ быстрее» — только при разнице больше часа/);
+  assert.match(pace, /Срок = работа \+ тесты \+ выкатка/);
+  assert.match(pace, /статус с остатком времени — на смене этапа/);
+  const design = read('skills/design/SKILL.md');
+  assert.doesNotMatch(design, /не выдумывай календарное обязательство или новую дату первого показа/);
+  assert.match(design, /Срок и первый показ для работы дольше ~2 ч — одной строкой по \[practices\]/);
+});
+
 // covers: FR-105
 test('a lesson is routed by level, proposed in one line and written only after the owner says yes', () => {
   for (const group of ['**Общая практика**', '**Личное**', '**Проект**', '**Инструмент**']) assert.ok(routing.includes(group), group);
