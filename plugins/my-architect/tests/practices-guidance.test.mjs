@@ -70,6 +70,7 @@ test('a lesson is routed by level, proposed in one line and written only after t
   assert.match(routing, /общее «запомни» разрешает запомнить, но не выбирает место за него/);
   assert.match(routing, /Признаки указывают на две группы — раздели правило/);
   assert.match(routing, /Память хоста[^\n]*не заменяет место правила/);
+  assert.match(routing, /Урок проекта \(правило из прошлого инцидента\) — в файл уроков проекта[^\n]*`@docs\/agent-lessons\.md`/);
   assert.match(skill, /пиши только после «да» владельца/);
   const fence = visibility.split('```markdown\n   ' + marker)[1].split('```')[0];
   assert.match(fence, /## Working practices and lessons/);
@@ -95,7 +96,7 @@ test('a rule repeated in two or more projects is proposed for the plugin and con
 // covers: NFR-025
 test('practices text in the public plugin carries no personal or project-identifying details', () => {
   const dir = new URL('../skills/practices/', import.meta.url);
-  const files = ['SKILL.md', 'references/lesson-routing.md', 'evals/RUBRIC.md', 'evals/practices-evals.json'];
+  const files = ['SKILL.md', 'core.md', 'references/lesson-routing.md', 'evals/RUBRIC.md', 'evals/practices-evals.json'];
   const extra = readdirSync(new URL('evals/', dir)).filter(name => name.endsWith('.md')).map(name => `evals/${name}`);
   const texts = [...new Set([...files, ...extra])].map(name => [name, readFileSync(new URL(name, dir), 'utf8')]);
   texts.push(['work-visibility practices block', visibility.split('```markdown\n   ' + marker)[1].split('```')[0]]);

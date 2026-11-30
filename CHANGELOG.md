@@ -4,6 +4,16 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] — 2026-11-30
+
+### Added
+- `/my-architect:personal-rules` and `scripts/personal-rules.mjs`: the user's personal rules live in one file in their private git repository and are delivered into `~/.claude/CLAUDE.md` and `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`) inside a marked block `<!-- my-architect:personal-rules … -->`. `check` and `diff` are read-only; `apply` writes only with `--yes` after the user has seen the diff, only between its markers, with a backup, refuses a malformed block or a file changed meanwhile, and never creates an agent that is not installed. Never run from hooks. The block also carries `skills/practices/core.md`, a short always-on core of the general practices from the installed plugin: in live Claude Code sessions with the plugin but without the user's full instruction file, the agent invoked the `practices` skill on its own in 2 of 6 ordinary tasks and scored 18/24 against 23/24 with the full file; with the core in the block it scored 24/24.
+
+### Changed
+- Workflow contract version 4: `AGENTS.md`, tracked by git, is the project rules canon read by both agents; `CLAUDE.md` imports it with a line `@AGENTS.md` and keeps only Claude-specific lines, so the plugin blocks live once. `workflow-contract.mjs check` counts blocks found through that import and reports a `CLAUDE.md` that does not import `AGENTS.md`, an `AGENTS.md` ignored by git, or one larger than 32 KiB (Codex reads no further). `/my-architect:init` shows diverged files and proposes a semantic merge, written only after the owner's yes; a Claude-only project is not nagged.
+- Lesson routing: a personal rule goes into the personal-rules canon and reaches the agents through `/my-architect:personal-rules`; a project rule goes into `AGENTS.md`; a project lesson goes into the project lessons file (for example `docs/agent-lessons.md`, imported by `CLAUDE.md` and pointed to from `AGENTS.md`), and lessons kept in host memory move there after a review of each.
+- The evals runner gains `--compare release` (same file set at the previous release and now). Three new scenarios (personal lesson, project rule canon, diverged files at init): 12/12 against 8/12 on 3.2.0.
+
 ## [3.2.0] — 2026-11-30
 
 ### Added

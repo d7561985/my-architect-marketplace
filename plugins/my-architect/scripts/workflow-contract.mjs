@@ -3,13 +3,29 @@
 import { lstatSync, readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 const root = resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
-const contractVersion = 3;
+const contractVersion = 4;
 const instructionNames = ['AGENTS.md', 'CLAUDE.md'];
-// Contract 2: AGENTS.md/CLAUDE.md carry the short owner-decisions block; contract 3 adds the practices block (work-visibility.md, step 3).
+// Contract 2: AGENTS.md/CLAUDE.md carry the short owner-decisions block; contract 3 adds the practices block;
+// contract 4 makes AGENTS.md the project canon that CLAUDE.md imports with `@AGENTS.md` (work-visibility.md, step 3).
 const ownerDecisionsMarker = '<!-- my-architect:owner-decisions -->';
 const practicesMarker = '<!-- my-architect:practices -->';
 const blocks = [['Owner-decisions', ownerDecisionsMarker], ['Practices', practicesMarker]];
+const codexLimit = 32 * 1024;
+const importsAgents = text => /^@AGENTS\.md\s*$/m.test(text || '');
+function layout(instructions) {
+  const agents = instructions['AGENTS.md'];
+  const claude = instructions['CLAUDE.md'];
+  const notes = [];
+  if (agents === null) return notes;
+  if (claude !== null && !importsAgents(claude)) notes.push('CLAUDE.md does not import AGENTS.md: keep project rules in AGENTS.md and add a line `@AGENTS.md` to CLAUDE.md.');
+  const ignored = spawnSync('git', ['check-ignore', '-q', 'AGENTS.md'], { cwd: root, encoding: 'utf8' });
+  if (ignored.status === 0) notes.push('AGENTS.md is ignored by git: project rules must live in the repository.');
+  const size = Buffer.byteLength(agents);
+  if (size > codexLimit) notes.push(`AGENTS.md is ${Math.floor(size / 1024)} KiB; Codex reads project instructions up to 32 KiB: move long reference material into linked documents.`);
+  return notes;
+}
 const folder = join(root, '.architect');
 const path = join(folder, 'agent-workflow.json');
 function stat(path) {
@@ -43,7 +59,7 @@ function inspect() {
   return { projectId, instructions, instructionHashes, receipt, raw };
 }
 function context(reason) {
-  const message = `<architect-workflow>\n${reason}\nRead myarchitect references/work-visibility.md. Reconcile only stale agent-generated AGENTS.md/CLAUDE.md rules against evidenced current owner instructions; preserve real restrictions. Accepted work must become visible through proportional work, enqueue/claim and truthful progress without another permission round. Keep the short owner-decisions and practices blocks (work-visibility.md, step 3) in the project's AGENTS.md/CLAUDE.md, never in the user's personal ~/.claude/CLAUDE.md; a new lesson or rule is routed by level under the practices skill and written only after the owner's yes. Record .architect/agent-workflow.json only after this review. This check is read-only; a receipt is not authorization or proof of live board state.\n</architect-workflow>`;
+  const message = `<architect-workflow>\n${reason}\nRead myarchitect references/work-visibility.md. Reconcile only stale agent-generated AGENTS.md/CLAUDE.md rules against evidenced current owner instructions; preserve real restrictions. Accepted work must become visible through proportional work, enqueue/claim and truthful progress without another permission round. Keep project rules in AGENTS.md (tracked by git, imported by CLAUDE.md with an @AGENTS.md line) with the short owner-decisions and practices blocks (work-visibility.md, step 3), never in the user's personal ~/.claude/CLAUDE.md; a new lesson or rule is routed by level under the practices skill and written only after the owner's yes. Record .architect/agent-workflow.json only after this review. This check is read-only; a receipt is not authorization or proof of live board state.\n</architect-workflow>`;
   if (process.env.CURSOR_PLUGIN_ROOT) console.log(JSON.stringify({ additional_context: message }));
   else if (process.env.CLAUDE_PLUGIN_ROOT && !process.env.COPILOT_CLI) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: message } }));
   else console.log(message);
@@ -54,13 +70,14 @@ try {
     if (args.length) throw new Error('check takes no arguments');
     try {
       const { projectId, instructions, instructionHashes, receipt } = inspect();
-      const missing = blocks.map(([label, marker]) => [label, instructionNames.filter(name => instructions[name] !== null && !instructions[name].includes(marker))])
+      const effective = name => name === 'CLAUDE.md' && importsAgents(instructions[name]) ? instructions[name] + (instructions['AGENTS.md'] || '') : instructions[name];
+      const missing = blocks.map(([label, marker]) => [label, instructionNames.filter(name => instructions[name] !== null && !effective(name).includes(marker))])
         .filter(([, names]) => names.length).map(([label, names]) => `${label} block is missing in ${names.join(', ')}.`);
       if (!receipt) context('Workflow review receipt is missing.');
-      else if (receipt.contractVersion !== contractVersion) context('Workflow contract changed (version 3 adds the practices block, version 2 the owner-decisions block); review the upgrade delta.');
+      else if (receipt.contractVersion !== contractVersion) context('Workflow contract changed (version 4 makes AGENTS.md the project rules canon imported by CLAUDE.md, version 3 adds the practices block, version 2 the owner-decisions block); review the upgrade delta.');
       else if (projectId && receipt.projectId !== projectId) context('Project identity changed; reconcile the binding before writes.');
       else if (instructionNames.some(name => receipt.instructionHashes[name] !== instructionHashes[name])) context('Local instructions changed since their workflow review.');
-      else if (missing.length) context(missing.join(' '));
+      else if (missing.length || layout(instructions).length) context([...missing, ...layout(instructions)].join(' '));
     } catch (error) { context(`Invalid or unsupported local workflow state: ${error.message}`); }
   } else if (action === 'record') {
     const options = {};

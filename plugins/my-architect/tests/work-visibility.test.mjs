@@ -17,7 +17,7 @@ function fixture(t) {
   mkdirSync(join(root, '.architect'));
   writeFileSync(join(root, '.architect/traceability.json'), JSON.stringify({ projectId: 'sample' }));
   writeFileSync(join(root, 'AGENTS.md'), '# Local rules\nNever publish without permission.\n' + block);
-  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n' + block);
+  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n@AGENTS.md\n' + block);
   return root;
 }
 function run(root, ...args) {
@@ -36,7 +36,7 @@ test('startup check is read-only and an explicit reviewed receipt becomes quiet 
   assert.equal(result.status, 0, result.stderr);
   const receipt = JSON.parse(readFileSync(join(root, '.architect/agent-workflow.json'), 'utf8'));
   assert.equal(receipt.projectId, 'sample');
-  assert.equal(receipt.contractVersion, 3);
+  assert.equal(receipt.contractVersion, 4);
   assert.equal(receipt.authoritySource, 'Owner task accepted in current session');
   assert.equal(receipt.instructionHashes['AGENTS.md'].length, 64);
   assert.equal(run(root, 'check').stdout, '');
@@ -164,4 +164,30 @@ test('a version 2 receipt and an instruction file without the practices block ea
   assert.doesNotMatch(missing, /Owner-decisions block is missing/);
   assert.doesNotMatch(missing, /missing in CLAUDE\.md/);
   assert.match(missing, /lesson/i);
+});
+
+// covers: FR-110 — AGENTS.md is the project canon: CLAUDE.md imports it, git tracks it, Codex can read all of it.
+test('CLAUDE.md that imports AGENTS.md carries its blocks; missing import, ignored or oversized AGENTS.md are reported', t => {
+  const root = fixture(t);
+  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n@AGENTS.md\n');
+  assert.equal(record(root).status, 0);
+  assert.equal(run(root, 'check').stdout, '', 'blocks found through the import');
+  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n' + block);
+  assert.equal(record(root).status, 0);
+  assert.match(run(root, 'check').stdout, /CLAUDE\.md does not import AGENTS\.md/);
+  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n@AGENTS.md\n');
+  spawnSync('git', ['init', '-q'], { cwd: root });
+  writeFileSync(join(root, '.gitignore'), 'AGENTS.md\n');
+  assert.equal(record(root).status, 0);
+  assert.match(run(root, 'check').stdout, /AGENTS\.md is ignored by git/);
+  writeFileSync(join(root, '.gitignore'), '');
+  writeFileSync(join(root, 'AGENTS.md'), '# Local rules\n' + block + 'x'.repeat(40 * 1024) + '\n');
+  assert.equal(record(root).status, 0);
+  const big = run(root, 'check').stdout;
+  assert.match(big, /AGENTS\.md is 40 KiB; Codex reads project instructions up to 32 KiB/);
+  assert.doesNotMatch(big, /ignored by git/);
+  rmSync(join(root, 'AGENTS.md'));
+  writeFileSync(join(root, 'CLAUDE.md'), 'my_architect pid: "sample"\n' + block);
+  assert.equal(record(root).status, 0);
+  assert.equal(run(root, 'check').stdout, '', 'a Claude-only project is not nagged');
 });
