@@ -77,7 +77,7 @@ node <plugin-root>/scripts/prepare-migration-package.mjs prepare \
   --output-file <абсолютный-new-private-prepared-result.json>
 ```
 
-Это authenticated HTTP bridge существующего prepare API, не MCP вызов и не offline команда. Использует только настроенные `MA_API_URL`/`MCP_API_KEY` в окружении (shell может не наследовать MCP child env); не ищи чужие credentials. Перед POST проверяет actual capabilities выбранного режима. Запрос ограничен 16 MiB, каждый HTTP шаг 30 секундами, фактически прочитанный ответ 96 MiB; redirects запрещены, request/proposal hashes и точный pid/package проверяются, полный ответ хранится приватно, stdout содержит только compact receipt. Helper не review/apply/repair, не меняет mode при ошибке и не даёт authority через файл. При timeout сохрани input/output, прочитай тот же package ID через MCP до exact retry; новый output filename не означает новую logical operation.
+Это authenticated HTTP bridge существующего prepare API, не MCP вызов и не offline команда. Этот helper есть только в полной версии плагина; версия для каталога ключей из окружения не читает. Перед POST проверяет actual capabilities выбранного режима. Запрос ограничен 16 MiB, каждый HTTP шаг 30 секундами, фактически прочитанный ответ 96 MiB; redirects запрещены, request/proposal hashes и точный pid/package проверяются, полный ответ хранится приватно, stdout содержит только compact receipt. Helper не review/apply/repair, не меняет mode при ошибке и не даёт authority через файл. При timeout сохрани input/output, прочитай тот же package ID через MCP до exact retry; новый output filename не означает новую logical operation.
 
 Ответ prepare компактен. Дочитай полный diff, source coverage, конфликты и остаток:
 
@@ -152,11 +152,11 @@ node <plugin-root>/scripts/export-migration-package.mjs \
   --output-file <абсолютный-приватный-файл.json>
 ```
 
-Он использует уже настроенные `MA_API_URL`/`MCP_API_KEY`, выполняет только настоящий POST verify с `{}`, запрещает redirects, ограничивает время 30 секундами и реально прочитанный ответ 96 MiB. Никогда не печатай ключи/полный ответ ради отладки. Parent output folder уже существует с private permissions, каждый ancestor без symlink; файл создаётся эксклюзивно 0600. Export сохраняет full JSON, проверяет точные identity/digests и свежую прошедшую integrity check; полную структурную схему повторно проверяет offline runtime ниже. Не представляй helper как независимую аутентификацию сервера или локальный offline сбор.
+Он (только в полной версии плагина) выполняет только настоящий POST verify с `{}`, запрещает redirects, ограничивает время 30 секундами и реально прочитанный ответ 96 MiB. Никогда не печатай ключи/полный ответ ради отладки. Parent output folder уже существует с private permissions, каждый ancestor без symlink; файл создаётся эксклюзивно 0600. Export сохраняет full JSON, проверяет точные identity/digests и свежую прошедшую integrity check; полную структурную схему повторно проверяет offline runtime ниже. Не представляй helper как независимую аутентификацию сервера или локальный offline сбор.
 
 Один файл хранит конкретный verification response. Точный повтор тех же bytes идемпотентен; новый verify обычно имеет новое время и требует **нового output filename**. Старый файл не перезаписывается. При неизвестном результате сначала проверь сохранённый output и package, не удаляй файл ради повторного вызова.
 
-После разрешённого обновления производного `.architect`:
+После разрешённого обновления производного `.architect`, если у человека уже установлен `my-architect-mcp` (эта версия плагина его не ставит):
 
 ```sh
 my-architect-mcp local-migration projection-source-digest --source-root <абсолютный-.architect>

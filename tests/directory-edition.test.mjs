@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ALLOWED_EXTENSIONS, ALLOWED_FRONTMATTER, SOURCE, TARGET, buildEdition, staleFiles } from '../scripts/build-directory-edition.mjs';
+import { ALLOWED_EXTENSIONS, ALLOWED_FRONTMATTER, REWRITES, SOURCE, TARGET, buildEdition, staleFiles } from '../scripts/build-directory-edition.mjs';
 
 const edition = buildEdition();
 const text = rel => edition.get(rel).toString('utf8');
@@ -98,4 +98,35 @@ test('no step fetches rules or code from outside the plugin at run time', () => 
     assert.doesNotMatch(body, /\b(?:gh repo clone|git clone|pull --ff-only|curl |wget )/, rel);
     if (/my-architect:personal-rules/.test(body)) assert.match(body, /do not fetch or copy rules from a repository by hand/, rel);
   }
+});
+
+// Anthropic Software Directory Policy 1.G, 2.D, 2.F, 3.F and the security scan: the edition installs and downloads
+// nothing, reads no key from the environment, keeps no personal rules or host memory and shows rules for AGENTS.md and
+// CLAUDE.md instead of writing them.
+test('the edition installs and downloads nothing and reads no key from the environment', () => {
+  for (const [rel, content] of edition) {
+    const body = content.toString('utf8');
+    assert.doesNotMatch(body, /uv tool install|pipx install|pip install|\bnpm i(?:nstall)?\b|\bnpx |hook install|git clone|gh repo clone|curl |wget /i, rel);
+    assert.doesNotMatch(body, /MCP_API_KEY|MA_API_URL|GITHUB_TOKEN|process\.env/, rel);
+  }
+});
+
+test('no personal rules or host memory, and no writes to agent instruction files', () => {
+  for (const rel of markdown) {
+    const body = text(rel);
+    assert.doesNotMatch(body, /personal-rules|~\/\.claude|~\/\.codex|память хоста|host memory|личн(?:ое|ый файл|ых правил)/i, rel);
+    assert.doesNotMatch(body, /(?:добавь|добавляй|сохрани|запиши|пиши|\badd\b|\bwrite\b)[^.|\n]{0,60}(?:AGENTS\.md|CLAUDE\.md)/i, rel);
+  }
+});
+
+test('every directory rewrite replaces its passage and says why', () => {
+  assert.ok(REWRITES.length > 0);
+  for (const r of REWRITES) {
+    assert.ok(r.why && r.why.length > 10, r.find.slice(0, 60));
+    const built = text(r.file);
+    assert.ok(!built.includes(r.find), `${r.file}: ${r.find.slice(0, 60)}`);
+    if (r.replace) assert.ok(built.includes(r.replace), `${r.file}: ${r.replace.slice(0, 60)}`);
+  }
+  assert.match(text('README.md'), /## What it runs, reads and sends/);
+  assert.match(text('README.md'), /installs and downloads nothing/);
 });
