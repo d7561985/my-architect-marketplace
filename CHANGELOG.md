@@ -4,6 +4,14 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.0] — 2026-12-01
+
+### Added
+- Product lines: a new reference `skills/myarchitect/references/product-line.md` for projects that ship several products of one kind from shared features (games on one engine, sites of one builder). It covers setting up the line and its products, the requirement level derived from where a requirement lives (core of the line, a feature, a condition on features, one product), the plan of a product before tasks, verification records by the implementation a product takes, handoff contracts between disciplines, art and animation inside the feature, and the release record. Needs My Architect 1.14 or later; on an older server the skill says the line is not supported and keeps the ordinary workflow.
+- `/my-architect:init` asks the owner, one question at a time, whether the project is a product line, what its unit is called, which products exist and which areas are core; the agent builds the rest from sources.
+- Workflow Z and the `feature-author` agent propose a requirement's level in a product line; moving an existing requirement between levels stays the owner's decision. Workflow A records the release of a line product with `get_release_draft` and `record_release` before delivery is confirmed.
+- Behavior scenarios `product-line-evals.json` (authored, not yet run) and a static guidance test.
+
 ## [3.3.5] — 2026-12-01
 
 ### Changed

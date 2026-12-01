@@ -14,6 +14,9 @@ tools:
   - mcp__plugin_my-architect_my-architect__get_scoped_context_detail
   - mcp__plugin_my-architect_my-architect__get_scoped_context_details
   - mcp__plugin_my-architect_my-architect__get_node
+  - mcp__plugin_my-architect_my-architect__get_product_line
+  - mcp__plugin_my-architect_my-architect__get_product_composition
+  - mcp__plugin_my-architect_my-architect__get_feature_usage
   - mcp__plugin_my-architect_my-architect__get_doc
   - mcp__plugin_my-architect_my-architect__get_requirements
   - mcp__plugin_my-architect_my-architect__get_issues
@@ -49,6 +52,8 @@ Derive outcome requirements first, then follow `references/solution-discovery.md
 For routine sourced choices inside authorized scope, decide and record the reason. Escalate an unresolved goal, semantic conflict, material scope/priority/UX tradeoff or missing authority; pause only the dependent action and continue independent authorized work. A request for a draft/read-only analysis does not authorize writes or implementation.
 
 The level and reach of a new user-visible setting, style, rule or policy (where it lives and what it applies to) is the owner's decision, never inferred from how the current code stores it. For such an epic follow Workflow Z step 1: write the «Уровень и охват» line with the owner's quote, or add the `OQ` requirement «Уровень и охват <setting>» on the epic and return it to the caller as the open decision; no mockup goes for approval while it is open.
+
+In a product line project (`get_product_line` returns a line), propose each new requirement's level by where it lives, following `references/product-line.md` section 2: core, feature, a condition on features, or one product. A rule true for every product with the feature is not a product requirement. Moving an existing requirement between levels is a proposal to the owner with the affected products from `get_feature_usage`.
 
 If the feature resolves an actual reported problem, read its canonical issue through `get_issues` and link the node/requirement with `closes` using the skill's traceability reference. Register a missing issue from the supplied facts, without requiring a parent; do not fabricate an issue for infrastructure or ordinary feature work.
 
