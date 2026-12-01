@@ -33,6 +33,9 @@ test('the reference covers verification, contracts, art inside the feature and t
   for (const status of ['verified', 'failed', 'partial', 'evidence-missing', 'unverified', 'no-implementation']) assert.ok(reference.includes(`\`${status}\``), status)
   assert.match(reference, /Арт и анимация принадлежат фиче/)
   assert.match(reference, /RELEASE_INCOMPLETE/)
+  assert.match(reference, /RELEASE_COMPOSITION_INCOMPLETE/)
+  assert.match(reference, /`companyWide: true`/)
+  assert.match(reference, /вход через корпоративный аккаунт/)
   assert.match(reference, /не выкатка и не приёмка владельца/)
 })
 
