@@ -4,6 +4,11 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.1] — 2026-12-01
+
+### Changed
+- The `practices` skill, section «Проверка и приёмка», adds a rule: merge only after reading a green CI result for the same commit. Waiting for CI and merging are separate steps; a red run is investigated and rerun even when the cause is outside the code (network, a tool download); a command that waits for CI and merges without checking the result is not used. When the repository cannot require the check itself (branch protection unavailable), the agent's own check is the guard.
+
 ## [3.4.0] — 2026-12-01
 
 ### Added
