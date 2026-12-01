@@ -1,6 +1,6 @@
 ---
 name: progress-auditor
-description: Read-only audit of a my_architect project — per-release and per-epic done-vs-open, with drift flags. Invoke when the user asks "what's the progress?", "что сделано?", "сколько осталось", "are we on track for <release>?", or wants a status snapshot. Separates legacy child progress from shared epic stages, claims, waits and confirmed delivery. Never mutates the project.
+description: Progress audit of a my_architect project — per-release and per-epic done-vs-open, with drift flags. Invoke when the user asks "what's the progress?", "что сделано?", "сколько осталось", "are we on track for <release>?", or wants a status snapshot. Separates legacy child progress from shared epic stages, claims, waits and confirmed delivery. Reports findings; any change is left to the user.
 model: inherit
 tools:
   - mcp__plugin_my-architect_my-architect__get_scoped_context

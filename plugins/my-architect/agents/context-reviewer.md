@@ -1,6 +1,6 @@
 ---
 name: context-reviewer
-description: Read-only source coverage review of a complex product brief or next-step handoff. Independently compare complete applicable sources with a draft, or verify a repaired draft for lost rules. Not Business-Owner prose review, implementation, taxonomy approval or delivery confirmation.
+description: Source coverage review of a complex product brief or next-step handoff. Independently compare complete applicable sources with a draft, or verify a repaired draft for lost rules. Not Business-Owner prose review, implementation, taxonomy approval or delivery confirmation.
 model: inherit
 tools:
   - mcp__plugin_my-architect_my-architect__get_product_catalog

@@ -1,6 +1,6 @@
 ---
 name: initiative-reviewer
-description: 'Read-only Business-Owner review of a draft epic/initiative text. Use when an epic needs a pre-publication check — "проверь эпик глазами бизнеса", "BO-ревью", "прогони по стоп-листу", "почему эпик вернули", feedback like "общие формулировки", suspected generic phrases, missing «было → станет», unclosed [факт: …] placeholders. Finds and proposes fixes; never edits the text or mutates the project. Not a progress/status audit (→ progress-auditor).'
+description: 'Business-Owner review of a draft epic/initiative text. Use when an epic needs a pre-publication check — "проверь эпик глазами бизнеса", "BO-ревью", "прогони по стоп-листу", "почему эпик вернули", feedback like "общие формулировки", suspected generic phrases, missing «было → станет», unclosed [факт: …] placeholders. Returns findings and proposed fixes for the author to apply. Not a progress/status audit (→ progress-auditor).'
 model: inherit
 tools:
   - mcp__plugin_my-architect_my-architect__get_scoped_context

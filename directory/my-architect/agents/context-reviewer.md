@@ -1,6 +1,6 @@
 ---
 name: context-reviewer
-description: Read-only source coverage review of a complex product brief or next-step handoff. Independently compare complete applicable sources with a draft, or verify a repaired draft for lost rules. Not Business-Owner prose review, implementation, taxonomy approval or delivery confirmation.
+description: Source coverage review of a complex product brief or next-step handoff. Independently compare complete applicable sources with a draft, or verify a repaired draft for lost rules. Not Business-Owner prose review, implementation, taxonomy approval or delivery confirmation.
 ---
 > **Tools.** Use only these tools: `get_product_catalog`, `search_product_features`, `get_scoped_context`, `get_scoped_context_detail`, `get_scoped_context_details`, `get_product_evolution_capabilities`, `get_product_evolution`, `get_product_evolution_section`, `get_product_evolution_detail`, `get_doc`, `Read`, `Grep`, `Glob`. Do not call any other tool, even when it is available.
 
