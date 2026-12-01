@@ -7,7 +7,7 @@
 
 ## 1. Проверить именно локальную реализацию
 
-Используется существующий единственный executable `my-architect-mcp` из совместимого `@my-architect/mcp` с явным subcommand `local-migration`. Это сохраняет обычный `npx @my-architect/mcp` и прежний stdio workflow. Сначала разреши фактически доступный executable/подготовленный entrypoint, затем выполни capability probe с закрытым stdin и ограниченным временем ожидания (например 5 секунд):
+Используется только уже установленный у человека executable `my-architect-mcp` (пакет `@my-architect/mcp`) с явным subcommand `local-migration`. Эта версия плагина его не устанавливает и не скачивает: нет executable — скажи, что локальный перенос недоступен, и продолжай без него. Сначала разреши фактически доступный executable/подготовленный entrypoint, затем выполни capability probe с закрытым stdin и ограниченным временем ожидания (например 5 секунд):
 
 ```text
 my-architect-mcp local-migration capabilities
@@ -73,7 +73,7 @@ Inventory заново проверяет exact capture, читает blobs бе
 
 ## 6. Производная локальная проекция после применённого пакета
 
-Используй отдельный сетевой bridge `scripts/export-migration-package.mjs` из фактически подготовленного совместимого плагина. Он выполняет свежую серверную проверку и сохраняет полный `MigrationPackageResult` в новый приватный JSON, проверяя pid, packageId, proposalDigest и receipt. Соединение берётся из уже настроенных `MA_API_URL`/`MCP_API_KEY`; не помещай ключ в argv, отчёт или исходники. Родитель output-файла должен быть существующим приватным каталогом вне проекта. Не придумывай квитанцию вручную и не подставляй MCP compact summary.
+Используй отдельный сетевой bridge `scripts/export-migration-package.mjs` из фактически подготовленного совместимого плагина. Он выполняет свежую серверную проверку и сохраняет полный `MigrationPackageResult` в новый приватный JSON, проверяя pid, packageId, proposalDigest и receipt. Этот bridge есть только в полной версии плагина; версия для каталога ключей из окружения не читает. Родитель output-файла должен быть существующим приватным каталогом вне проекта. Не придумывай квитанцию вручную и не подставляй MCP compact summary.
 
 ```text
 node <plugin-root>/scripts/export-migration-package.mjs --pid <pid> --package-id <package-id> --expected-proposal-digest <sha256> --output-file <absolute-private-new-json>

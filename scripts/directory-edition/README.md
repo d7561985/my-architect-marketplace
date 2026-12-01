@@ -21,6 +21,13 @@ This is the edition published in the Anthropic plugin directory. It has the skil
 
 The plugin's MCP server works on your My Architect projects in both directions. Read tools return project context, requirements, issues, documents and diagrams. Write tools create and update work items, requirements, issues, documents and diagrams, claim and report work in the shared epic queue and apply migration packages; some tools delete nodes, requirements or documents. Each tool declares whether it reads, changes or deletes data, so Claude can ask you before it runs a tool that changes or deletes something. Changes are saved to the project on my-architect.app, and everyone with access to that project sees them.
 
+## What it runs, reads and sends
+
+- **Sends:** requests only to the My Architect MCP server, `https://my-architect.app/mcp`, after you sign in.
+- **Reads:** project files that Claude already works with when you ask it to, such as `AGENTS.md`, `CLAUDE.md` and the `.architect` folder of your repository.
+- **Runs:** nothing on its own. The plugin installs and downloads nothing and reads no key from your environment. If tools such as Graphify, Context7 or the `my-architect-mcp` command are already installed or connected on your machine, the skills can use them; without them the skills still work.
+- **Changes:** your projects in My Architect, through the write tools described above. It does not edit Claude's instruction files or memory: when a rule belongs in `AGENTS.md` or `CLAUDE.md`, Claude shows you the text and you add it.
+
 ## Privacy and support
 
 The plugin sends requests only to My Architect. Read the [privacy policy](https://my-architect.app/privacy.html) for how project data is handled. Documentation lives at [my-architect.app/docs](https://my-architect.app/docs/), and questions or problems go to [GitHub issues](https://github.com/d7561985/my-architect-marketplace/issues).

@@ -1,0 +1,278 @@
+[
+  {
+    "file": "skills/recursive-context/references/code-graph.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "- `absent` → см. «Bootstrap по согласию» ниже: на big-corpus задаче предложи владельцу собрать граф (один раз); отказ → базовые рецепты, без деградации.",
+    "replace": "- `absent` → базовые рецепты, без деградации. Ставить Graphify или собирать граф эта версия плагина не предлагает."
+  },
+  {
+    "file": "skills/recursive-context/references/code-graph.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": " Если git-хук не установлен — один раз предложи `graphify hook install`, чтобы STALE не повторялся каждую сессию.",
+    "replace": ""
+  },
+  {
+    "file": "skills/recursive-context/references/code-graph.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "## Bootstrap по согласию (графа нет, а задача big-corpus)\n\nМолча ставить инструмент по-прежнему НЕЛЬЗЯ — но и молча страдать grep'ом не надо. Графа нет, а задача big-corpus класса (аудит репо, requirements-mining, работа по крупному репо)? Предложи владельцу **один раз за сессию**, с честной ценой и выгодой:\n\n> Могу поставить Graphify и собрать граф кода: `uv tool install graphifyy` (или `pipx install graphifyy` — пакет с двумя «y») + `graphify update .` — локально, code-only без API-ключей, сборка за секунды; заодно git-хук `graphify hook install` (свежесть + merge-driver). Каталог `graphify-out/`: команде README рекомендует **коммитить** (общая карта для всех, конфликты graph.json решает merge-driver; в .gitignore — только `cost.json`/`cache/`), соло можно и весь каталог в .gitignore. Дальше кандидаты по коду будут приходить из графа мгновенно, знание репо переиспользуется между сессиями. Ставим?\n\n- **«Да»** → выполни всё из предложения: `uv tool install graphifyy` (фолбэк: `pipx install graphifyy`), `graphify update <repo>`, хук, согласованный вариант для `graphify-out/` (коммитить или .gitignore). Продолжай текущую задачу graph-first.\n- **«Нет»** → базовые рецепты без деградации; в этой сессии больше не предлагай.\n- Предложение — развилка, не гейт: саму задачу не блокируй ожиданием ответа дольше одного вопроса.\n- Бонус сборки: `graphify-out/graph.html` — интерактивная силовая визуализация для браузера (владельцу бывает полезнее твоего текстового ответа). **Но только пока граф меньше 5000 узлов** — см. грабли ниже.\n",
+    "replace": "## Графа нет\n\nЭта версия плагина ничего не устанавливает. Graphify используется, только если человек уже поставил его сам и в репозитории есть `graphify-out/graph.json`. Графа нет — базовые рецепты, без деградации и без предложений поставить инструмент.\n"
+  },
+  {
+    "file": "skills/recursive-context/references/code-graph.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "**Визуализация тихо исчезает на больших графах, и старый файл при этом удаляется.** Потолок — 5000 узлов. Выше него хук печатает в лог `Skipped graph.html: Graph has N nodes - too large for HTML viz (limit: 5000)` **и стирает ранее собранный `graph.html`** (`watch.py`, ветка `except ValueError` → `stale.unlink()`). Владелец видит только то, что картинка, которая была, пропала — без единого сообщения в терминале, потому что пересборка идёт отсоединённым фоновым процессом. Лечится переменной, которую хук унаследует:\n\n```sh\n# в .git/hooks/post-commit и post-checkout, сразу после export PYTHONHASHSEED=0\nexport GRAPHIFY_VIZ_NODE_LIMIT=\"${GRAPHIFY_VIZ_NODE_LIMIT:-20000}\"\n```\n\nСтрока не от graphify — её сотрёт повторный `graphify hook install`. Альтернативы, если полный граф в браузере тяжёлый: `graphify tree` (D3-дерево, `GRAPH_TREE.html`, работает на любом размере) или агрегат по сообществам — `export.to_html(..., node_limit=5000)` строит мета-граф, где узел это сообщество, а вес ребра — число межкластерных связей. Учти: **`graphify export html`, который советует SKILL.md, в CLI 0.9.5 отсутствует** — есть только `export callflow-html`; документация разошлась с бинарником внутри одного релиза.\n\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/recursive-context/references/code-graph.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "Лечится удалением каталога и пересборкой: `rm -rf <vendor-dir> && graphify update . --force` (`--force` обязателен: узлов станет меньше, а без него пересборка с уменьшением отказывается перезаписывать граф).",
+    "replace": "Скажи об этом человеку: пересобрать граф без таких каталогов он может сам (`graphify update . --force`; без `--force` пересборка с уменьшением не перезапишет граф)."
+  },
+  {
+    "file": "skills/recursive-context/references/code-graph.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "Графа нет и владелец отказался (или спросить некого — headless) → базовые рецепты, без деградации и без повторных предложений.",
+    "replace": "Графа нет → базовые рецепты, без деградации."
+  },
+  {
+    "file": "skills/myarchitect/references/local-migration-sources.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "Используется существующий единственный executable `my-architect-mcp` из совместимого `@my-architect/mcp` с явным subcommand `local-migration`. Это сохраняет обычный `npx @my-architect/mcp` и прежний stdio workflow.",
+    "replace": "Используется только уже установленный у человека executable `my-architect-mcp` (пакет `@my-architect/mcp`) с явным subcommand `local-migration`. Эта версия плагина его не устанавливает и не скачивает: нет executable — скажи, что локальный перенос недоступен, и продолжай без него."
+  },
+  {
+    "file": "skills/myarchitect/references/local-migration-sources.md",
+    "why": "checklist: no credential read from the user environment",
+    "find": "Соединение берётся из уже настроенных `MA_API_URL`/`MCP_API_KEY`; не помещай ключ в argv, отчёт или исходники.",
+    "replace": "Этот bridge есть только в полной версии плагина; версия для каталога ключей из окружения не читает."
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "checklist: no credential read from the user environment",
+    "find": "Использует только настроенные `MA_API_URL`/`MCP_API_KEY` в окружении (shell может не наследовать MCP child env); не ищи чужие credentials.",
+    "replace": "Этот helper есть только в полной версии плагина; версия для каталога ключей из окружения не читает."
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "checklist: no credential read from the user environment",
+    "find": "Он использует уже настроенные `MA_API_URL`/`MCP_API_KEY`, выполняет",
+    "replace": "Он (только в полной версии плагина) выполняет"
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "После разрешённого обновления производного `.architect`:",
+    "replace": "После разрешённого обновления производного `.architect`, если у человека уже установлен `my-architect-mcp` (эта версия плагина его не ставит):"
+  },
+  {
+    "file": "skills/myarchitect/references/solution-discovery.md",
+    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
+    "find": "Для библиотек/API используй доступный Context7, проверяй текущую поддерживаемую версию и совместимость;",
+    "replace": "Для библиотек/API проверяй текущую поддерживаемую версию и совместимость по официальной документации, а если у человека уже подключён Context7 — можно и по нему;"
+  },
+  {
+    "file": "skills/myarchitect/references/setup.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Он записывает `projectId` в `.architect/traceability.json` и блок с `my_architect pid: \"<id>\"` в `CLAUDE.md`.",
+    "replace": "Он записывает `projectId` в `.architect/traceability.json`; строку `my_architect pid: \"<id>\"` для `CLAUDE.md` покажи человеку, вставляет её он сам."
+  },
+  {
+    "file": "skills/myarchitect/references/setup.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "сохрани подтверждённый ID отдельной явной строкой в `CLAUDE.md`, сохранив остальной текст.",
+    "replace": "покажи человеку подтверждённый ID отдельной явной строкой для `CLAUDE.md`; вставляет её он сам."
+  },
+  {
+    "file": "skills/myarchitect/references/setup.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "При последующей установке приведи строку привязки к одному блоку installer без изменения ID и пользовательских инструкций.",
+    "replace": "При последующей установке покажи, как свести строку привязки в один блок, без изменения ID и пользовательских инструкций."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "checklist: no credential read from the user environment",
+    "find": "Supply `MA_API_URL` from the actual connection configuration and `MCP_API_KEY`, if required, through the shell environment. MCP server child-process environment is not automatically available to shell commands. Never put tokens in config, command history examples, snapshots, or CI files. If an authenticated HTTP connection is unavailable, export",
+    "replace": "This edition reads no key from the environment, so export"
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "(including where the owner-decisions and practices blocks were added)",
+    "replace": "(and the blocks shown to the user for AGENTS.md and CLAUDE.md)"
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "- `CLAUDE.md` includes `my_architect pid: \"<resolved-pid>\"`, exact commands, and `<!-- my-architect:traceability .architect/traceability.json -->`. This persisted local binding is reused in future sessions.",
+    "replace": "- The user is shown the lines for `CLAUDE.md`: `my_architect pid: \"<resolved-pid>\"`, exact commands, and `<!-- my-architect:traceability .architect/traceability.json -->`. Once the user adds them, the binding is reused in future sessions; this edition does not edit `CLAUDE.md` itself."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Reconcile only evidenced stale generated rules; preserve actual owner restrictions.",
+    "replace": "Point out only evidenced stale generated rules, with their source, for the user to change; preserve actual owner restrictions."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Add the short owner-decisions block from its step 3 to the project's AGENTS.md and CLAUDE.md where the `<!-- my-architect:owner-decisions -->` marker is missing, at first init and when the workflow contract is upgraded; the canonical rule stays in the skill, and nothing is written to the user's personal `~/.claude/CLAUDE.md`. In the same way add the practices block (`<!-- my-architect:practices -->`, contract 3) to the project's AGENTS.md and CLAUDE.md: general practices live in the `practices` skill, and a new lesson or rule is routed by level and written only after the owner's yes.",
+    "replace": "Where the `<!-- my-architect:owner-decisions -->` or `<!-- my-architect:practices -->` marker is missing in the project's AGENTS.md or CLAUDE.md, show the user those blocks from its step 3 and where they go; the user adds them. This edition does not edit agent instruction files itself."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "When both files exist and differ, show the difference and propose a semantic merge into `AGENTS.md` plus the import; write only after the owner's yes, through the project's process.",
+    "replace": "When both files exist and differ, show the difference and the proposed merged `AGENTS.md` text plus the import line; the user applies them."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "2. Исправь только доказанно устаревшее правило, с источником принятого поручения и причиной.",
+    "replace": "2. Найди только доказанно устаревшее правило и покажи человеку старую строку, предлагаемую замену, источник принятого поручения и причину; правит он сам, эта версия плагина файлы инструкций не меняет."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "3. Сохрани переносимую короткую ссылку в используемых проектом `AGENTS.md`/`CLAUDE.md`: «",
+    "replace": "3. Покажи человеку переносимую короткую ссылку для используемых проектом `AGENTS.md`/`CLAUDE.md` (вставляет он сам): «"
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Добавь его в используемые проектом AGENTS.md и CLAUDE.md (в оба, если в проекте работают и Claude, и Codex), где маркера `<!-- my-architect:owner-decisions -->` ещё нет; существующий блок не дублируй. В личный `~/.claude/CLAUDE.md` пользователя ни плагин, ни агент ничего не пишут: правило проекта живёт в проекте.",
+    "replace": "Где маркера `<!-- my-architect:owner-decisions -->` ещё нет, покажи человеку этот блок для используемых проектом AGENTS.md и CLAUDE.md (в оба, если в проекте работают и Claude, и Codex); вставляет он сам, существующий блок не дублируется."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Добавляй его так же: в используемые проектом AGENTS.md и CLAUDE.md, где маркера `<!-- my-architect:practices -->` ещё нет, без дубля и без записи в личный файл пользователя.",
+    "replace": "Показывай его так же: где маркера `<!-- my-architect:practices -->` ещё нет, вставляет человек, без дубля."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "route it by level before writing — general practice (plugin), personal (the owner's personal instruction file), project (this file and its AGENTS.md/CLAUDE.md twin) or tool.",
+    "replace": "route it by level before writing — general practice (plugin), project (this file and its AGENTS.md/CLAUDE.md twin) or tool."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Если оба файла есть и расходятся, не сливай молча: покажи расхождение, предложи смысловое слияние в `AGENTS.md` и импорт в `CLAUDE.md`, пиши после «да» владельца по процессу проекта. Для проекта только с `CLAUDE.md` предложи такой переход при init; без ответа ничего не переноси.",
+    "replace": "Если оба файла есть и расходятся, покажи расхождение и предлагаемый текст слияния в `AGENTS.md` с импортом в `CLAUDE.md`; переносит человек. Для проекта только с `CLAUDE.md` предложи такой переход при init."
+  },
+  {
+    "file": "skills/practices/SKILL.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": " (`/my-architect:personal-rules` кладёт его в файлы агентов)",
+    "replace": ""
+  },
+  {
+    "file": "skills/practices/SKILL.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "(общая практика · личное · проект · инструмент)",
+    "replace": "(общая практика · проект · инструмент)"
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "(общее / личное / проект / инструмент)",
+    "replace": "(общее / проект / инструмент)"
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "общее работает во всех проектах и у всех, кто ставит плагин; личное — у этого человека на любой его машине и в любом агенте; проектное — у всех, кто работает с этим репозиторием.",
+    "replace": "общее работает во всех проектах и у всех, кто ставит плагин; проектное — у всех, кто работает с этим репозиторием. Эта версия плагина сама правила не записывает: она показывает формулировку и место, записывает человек."
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": " Иначе — предложение (issue или PR) в репозиторий плагина, а до принятия — в личный файл с пометкой «кандидат в общие».",
+    "replace": " Иначе — предложение (issue или PR) в репозиторий плагина."
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "| **Личное** | Предпочтение этого человека: язык ответов, стиль текста, кто платит за вызовы, подпись коммитов, свой выбор инструментов. Переносится между его проектами, но не на других людей. | Канон — файл личных правил человека в его закрытом git-репозитории; в файлы агентов (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`) его доставляет `/my-architect:personal-rules`. Нет такого файла — личный файл агента, отмеченной строкой. |\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "остальное — в личное или проект (например, «до платного вызова назови, кто платит» — общее, «платим по подписке, а не ключом» — личное).",
+    "replace": "остальное — в проект. Предпочтение одного человека, а не проекта, эта версия плагина не хранит: покажи формулировку, чтобы человек записал её в свои настройки сам."
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "| Личный файл, если это настройка человека; файл проекта, если этого требует репозиторий. |",
+    "replace": "| Файл проекта, если этого требует репозиторий; настройка одного человека — формулировка ему, записывает он сам. |"
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "Память хоста (автоматическая память агента на этой машине) не заменяет место правила: она не переносится на другой компьютер и в другой агент. Если пишешь и туда, укажи, где канон.\n\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "`CLAUDE.md` / `AGENTS.md` проекта, личный файл, память хоста.",
+    "replace": "`CLAUDE.md` / `AGENTS.md` проекта."
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "Для личного и проектного — так же: группа, файл, формулировка.",
+    "replace": "Для проектного — так же: группа, файл, формулировка."
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "(в их инструкциях, уроках или памяти)",
+    "replace": "(в их инструкциях или уроках)"
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "- Пиши только в согласованное место и только после «да» владельца в текущем разговоре; общее «запомни» разрешает запомнить, но не выбирает место за него. Если владелец сам назвал место («запиши в проект»), это и есть «да».",
+    "replace": "- Покажи формулировку и согласованное место; записывает человек. Общее «запомни» не выбирает место за него."
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "- Личное правило — в канон личных правил (коммит в его репозиторий после «да»), затем `/my-architect:personal-rules`: он покажет изменения в файлах агентов и запишет только свой блок. Чужие разделы файлов не трогай.\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "- Проектный файл — по процессу проекта (ветка, коммит, проверка). Правило проекта пишется в `AGENTS.md`;",
+    "replace": "- Проектный файл человек меняет по процессу проекта (ветка, коммит, проверка). Правило проекта живёт в `AGENTS.md`;"
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": " Уроки проекта из памяти хоста переносятся туда же, с пересмотром каждого: устаревшие и личные не переносятся.",
+    "replace": ""
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "- После записи скажи, где правило теперь живёт и что из прежних мест заменено ссылкой.",
+    "replace": "- Скажи, где правило будет жить и что из прежних мест заменить ссылкой."
+  },
+  {
+    "file": "skills/practices/SKILL.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "найди, есть ли оно уже в практиках, правилах проекта или личных правилах,",
+    "replace": "найди, есть ли оно уже в практиках или правилах проекта,"
+  },
+  {
+    "file": "skills/practices/references/lesson-routing.md",
+    "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
+    "find": "а общее или личное правило в остальных проектах действовало как прежде.",
+    "replace": "а общее правило в остальных проектах действовало как прежде."
+  }
+]

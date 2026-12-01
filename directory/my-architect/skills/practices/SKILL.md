@@ -2,11 +2,10 @@
 name: practices
 description: Use when sizing, planning or reporting work, asking the owner for a decision, verifying a change or calling it done or accepted, saying that something exists or does not, giving numbers or estimates, designing how a system handles free-text human input, changing production, or recording a lesson or rule ("запомни", "урок", "правило", "lesson learned", "remember this", "add a rule"). General engineering and collaboration practices for every project; the owner's direct words and project rules take precedence.
 ---
-> **Directory edition.** `/my-architect:personal-rules` is not in this edition: it copies rules from the user's own git repository into agent instruction files and needs the full edition from the `d7561985/my-architect-marketplace` marketplace in Claude Code. Without it, tell the user so; do not fetch or copy rules from a repository by hand.
 
 # practices — общие практики работы
 
-Правила, которые повторялись в разных проектах и выдержали проверку. Каждое — когда применять, что делать и почему. Короткое ядро — [core.md](core.md): его держат всегда в контексте (`/my-architect:personal-rules` кладёт его в файлы агентов), полный текст и исключения — здесь. «Владелец» — человек, который решает смысл, цели, приоритеты и полномочия (owner, maintainer, заказчик).
+Правила, которые повторялись в разных проектах и выдержали проверку. Каждое — когда применять, что делать и почему. Короткое ядро — [core.md](core.md): его держат всегда в контексте, полный текст и исключения — здесь. «Владелец» — человек, который решает смысл, цели, приоритеты и полномочия (owner, maintainer, заказчик).
 
 **Приоритет:** прямые слова владельца в текущем разговоре → правила проекта (`CLAUDE.md` / `AGENTS.md`) → личные правила пользователя → правила шагов этого плагина (myarchitect, design) → эти практики. Практика не отменяет более узкое правило: при расхождении следуй более узкому, а если расхождение мешает работе — назови его владельцу одной строкой ([маршрут](references/lesson-routing.md), шаг 3).
 
@@ -72,4 +71,4 @@ description: Use when sizing, planning or reporting work, asking the owner for a
 
 ## 6. Уроки и правила — маршрут
 
-Когда владелец говорит «запомни», называет урок или правило, или ты сам выводишь урок из ошибки — не записывай сразу туда, где работаешь. Пройди [маршрут](references/lesson-routing.md): отнеси правило к группе (общая практика · личное · проект · инструмент), найди, есть ли оно уже в практиках, правилах проекта или личных правилах, предложи место одной строкой («этого нет в общих практиках, предлагаю добавить: …») и пиши только после «да» владельца. Правило, которое повторяется в двух и более проектах, предлагай поднять в эти практики.
+Когда владелец говорит «запомни», называет урок или правило, или ты сам выводишь урок из ошибки — не записывай сразу туда, где работаешь. Пройди [маршрут](references/lesson-routing.md): отнеси правило к группе (общая практика · проект · инструмент), найди, есть ли оно уже в практиках или правилах проекта, предложи место одной строкой («этого нет в общих практиках, предлагаю добавить: …») и пиши только после «да» владельца. Правило, которое повторяется в двух и более проектах, предлагай поднять в эти практики.
