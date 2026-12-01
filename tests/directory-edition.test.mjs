@@ -35,6 +35,8 @@ test('the manifest keeps only the remote OAuth server and no hooks', () => {
   assert.equal(manifest.privacyPolicyUrl, 'https://my-architect.app/privacy.html');
   const full = JSON.parse(fs.readFileSync(path.join(SOURCE, '.claude-plugin/plugin.json'), 'utf8'));
   assert.equal(manifest.version, full.version);
+  assert.equal(manifest.icon, './.claude-plugin/icon.png', 'the directory listing takes its icon from this key');
+  assert.ok(fs.statSync(path.join(TARGET, manifest.icon)).isFile());
 });
 
 test('frontmatter is plain name/description lines', () => {
