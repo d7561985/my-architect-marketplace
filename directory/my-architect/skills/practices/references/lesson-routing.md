@@ -1,3 +1,6 @@
+
+> **Directory edition.** `/my-architect:personal-rules` is not in this edition: it copies rules from the user's own git repository into agent instruction files and needs the full edition from the `d7561985/my-architect-marketplace` marketplace in Claude Code. Without it, tell the user so; do not fetch or copy rules from a repository by hand.
+
 # Маршрут урока: куда записать правило
 
 Прочитай, когда владелец говорит «запомни», называет урок или правило, поправляет тебя так, что из этого следует правило, или ты сам выводишь урок из ошибки. Цель — чтобы правило жило на своём уровне: общее работает во всех проектах и у всех, кто ставит плагин; личное — у этого человека на любой его машине и в любом агенте; проектное — у всех, кто работает с этим репозиторием.
