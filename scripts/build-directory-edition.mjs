@@ -20,9 +20,16 @@ export const ALLOWED_FRONTMATTER = new Set(['name', 'description']);
 export const ALLOWED_EXTENSIONS = new Set(['.md', '.txt', '.json', '.yaml', '.yml', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
 /** Folders that exist only for the full plugin: hooks and scripts it runs, tests and evals for maintainers. */
 const SKIPPED_DIRS = new Set(['hooks', 'scripts', 'tests', 'evals']);
+/**
+ * Files left out of this edition. `commands/personal-rules.md` clones the user's own git repository and copies its
+ * rules into agent instruction files: the directory refuses instructions fetched at run time from an organization that
+ * is not Verified, and the command also needs `scripts/personal-rules.mjs`, which this edition does not ship.
+ */
+const SKIPPED_FILES = new Set(['commands/personal-rules.md']);
 
 export const FULL_EDITION = 'the full edition from the `d7561985/my-architect-marketplace` marketplace';
 const SCRIPT_NOTE = `> **Directory edition.** This edition has no helper scripts. A step below that runs \`scripts/*.mjs\` needs ${FULL_EDITION} in Claude Code. Without it, tell the user which step was skipped and why; do not imitate the script by hand.`;
+const PERSONAL_RULES_NOTE = `> **Directory edition.** \`/my-architect:personal-rules\` is not in this edition: it copies rules from the user's own git repository into agent instruction files and needs ${FULL_EDITION} in Claude Code. Without it, tell the user so; do not fetch or copy rules from a repository by hand.`;
 const HOOK_NOTE = `> **Directory edition.** This edition has no hooks, so nothing checks \`.architect\` at session start. Run the checks this page describes yourself when the work needs them.`;
 
 /** Splits `---` frontmatter into top-level entries, each with its continuation lines. */
@@ -68,6 +75,7 @@ function transformMarkdown(rel, text) {
   }
   if (/scripts\/[\w-]+\.mjs|CLAUDE_PLUGIN_ROOT\}?\/scripts/.test(body)) notes.push(SCRIPT_NOTE);
   if (/architect-health|code-graph-context|SessionStart hook/.test(body)) notes.push(HOOK_NOTE);
+  if (/my-architect:personal-rules/.test(body)) notes.push(PERSONAL_RULES_NOTE);
   const head = entries.length ? ['---', ...kept, '---'].join('\n') + '\n' : '';
   if (!notes.length) return head + body;
   const lead = body.startsWith('\n') ? '' : '\n';
@@ -91,7 +99,7 @@ function walk(dir, rel = '') {
 export function buildEdition() {
   const files = new Map();
   for (const rel of walk(SOURCE).sort()) {
-    if (rel === 'README.md') continue;
+    if (rel === 'README.md' || SKIPPED_FILES.has(rel)) continue;
     const ext = path.extname(rel).toLowerCase();
     if (!ALLOWED_EXTENSIONS.has(ext)) continue;
     const source = fs.readFileSync(path.join(SOURCE, rel));

@@ -4,6 +4,11 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.2] — 2026-12-01
+
+### Fixed
+- The Anthropic directory security scan refused 3.3.1: "Loads code or instructions from outside the plugin". The only such step added since the accepted 3.0.2 is `/my-architect:personal-rules`, which clones the user's git repository and copies its rules into agent instruction files. The directory edition now leaves that command out (it also needs `scripts/personal-rules.mjs`, which the edition does not ship), and the practices pages that mention it say it comes only with the full edition and that rules must not be fetched from a repository by hand. The full edition is unchanged. A directory-edition test keeps clone and download steps out of the edition.
+
 ## [3.3.1] — 2026-12-01
 
 ### Fixed

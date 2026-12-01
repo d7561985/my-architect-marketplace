@@ -2,6 +2,7 @@
 name: practices
 description: Use when sizing, planning or reporting work, asking the owner for a decision, verifying a change or calling it done or accepted, saying that something exists or does not, giving numbers or estimates, designing how a system handles free-text human input, changing production, or recording a lesson or rule ("запомни", "урок", "правило", "lesson learned", "remember this", "add a rule"). General engineering and collaboration practices for every project; the owner's direct words and project rules take precedence.
 ---
+> **Directory edition.** `/my-architect:personal-rules` is not in this edition: it copies rules from the user's own git repository into agent instruction files and needs the full edition from the `d7561985/my-architect-marketplace` marketplace in Claude Code. Without it, tell the user so; do not fetch or copy rules from a repository by hand.
 
 # practices — общие практики работы
 

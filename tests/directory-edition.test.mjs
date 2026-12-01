@@ -90,3 +90,12 @@ test('nothing calls the plugin read-only, and the README says what its tools cha
   assert.match(readme, /some tools delete/);
   assert.doesNotMatch(readme, /read[- ]only|stays? in (?:the|your) account/i);
 });
+
+test('no step fetches rules or code from outside the plugin at run time', () => {
+  assert.ok(!edition.has('commands/personal-rules.md'), 'personal-rules clones a repository and copies its rules into agent instructions');
+  for (const [rel, content] of edition) {
+    const body = content.toString('utf8');
+    assert.doesNotMatch(body, /\b(?:gh repo clone|git clone|pull --ff-only|curl |wget )/, rel);
+    if (/my-architect:personal-rules/.test(body)) assert.match(body, /do not fetch or copy rules from a repository by hand/, rel);
+  }
+});
