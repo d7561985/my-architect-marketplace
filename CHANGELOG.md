@@ -4,6 +4,13 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.3] — 2026-12-01
+
+### Fixed
+- The directory portal showed the letter "M" instead of the plugin icon: `plugin.json` had no `icon` key, and the directory reads the listing icon only from that key. Both editions now set `"icon": "./.claude-plugin/icon.png"`.
+- The icon was a 180 px picture stretched to 512 px and looked blurry. It is now redrawn as a vector and rendered at 512 × 512.
+- Tests require the `icon` key in both editions and a square PNG from 512 px, under the 256 KB limit of the directory edition.
+
 ## [3.3.2] — 2026-12-01
 
 ### Fixed
