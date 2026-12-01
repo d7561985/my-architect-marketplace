@@ -4,6 +4,20 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.5] — 2026-12-01
+
+### Changed
+- The directory edition follows the Anthropic Software Directory Policy as a whole, not one finding at a time. The full edition is unchanged. `scripts/directory-edition/rewrites.json` lists, as exact text, each passage of the full edition that the directory edition replaces, with the policy point behind it, and the build fails when a passage no longer matches:
+  - it installs and downloads nothing: Graphify, Context7 and the `my-architect-mcp` command are used only when the user already has them, and the edition no longer offers to install Graphify or its git hook (policy 2.D, 3.F, the security scan "Loads code or instructions from outside the plugin");
+  - it reads no key from the environment: the helpers that used `MCP_API_KEY` are marked as full-edition only (pre-submission checklist);
+  - it shows rules for `AGENTS.md` and `CLAUDE.md` instead of writing them, at init, in the workflow contract and in lesson routing (policy 1.G);
+  - it has no personal level: no personal rules from a repository and no host memory (policy 1.G, 2.F).
+- The directory README gains "What it runs, reads and sends".
+- Version 3.3.4 was used only for a scan check on a separate branch and was never released.
+
+### Added
+- Directory-edition tests: no install, download or environment key anywhere in the edition; no personal rules, host memory or writes to agent instruction files; every rewrite lands and names its reason.
+
 ## [3.3.3] — 2026-12-01
 
 ### Fixed

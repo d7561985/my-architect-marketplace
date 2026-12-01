@@ -35,6 +35,10 @@ The actual product (the My Architect app + the `@my-architect/mcp` server source
    ```
    `directory/my-architect` is generated — never edit it by hand. `tests/directory-edition.test.mjs` fails in CI when it is stale.
 
+   The directory edition is not a plain copy. `scripts/directory-edition/rewrites.json` replaces exact passages of the full edition so that it installs and downloads nothing, reads no key from the environment, keeps no personal rules or host memory, and only shows rules for `AGENTS.md` and `CLAUDE.md` instead of writing them (Anthropic Software Directory Policy 1.G, 2.D, 2.F, 3.F). When the build fails on a rewrite, update that rewrite on purpose; never delete it to make the build pass.
+
+   The Anthropic directory tracks the branch `directory-scan`, not `main`. Never push to `directory-scan`: a new commit there replaces the version under review and restarts the check, which can take up to a week. Update it only for a directory release the owner has agreed to.
+
 4. **Add a CHANGELOG entry** under a new `## [X.Y.Z] — YYYY-MM-DD` heading. Use today's date. List what changed in `### Added / Changed / Removed / Fixed` subsections.
 
 5. **Commit and tag:**

@@ -13,6 +13,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SOURCE = path.join(ROOT, 'plugins/my-architect');
 export const TARGET = path.join(ROOT, 'directory/my-architect');
 const README = path.join(ROOT, 'scripts/directory-edition/README.md');
+/**
+ * Passages of the full edition that this edition replaces, as exact text: it installs and downloads nothing, reads no
+ * key from the environment, keeps no personal rules or host memory, and shows rules for AGENTS.md and CLAUDE.md
+ * instead of writing them (Anthropic Software Directory Policy 1.G, 2.D, 2.F, 3.F). A passage that no longer matches
+ * exactly once fails the build, so a change in the full edition cannot slip into this one unreviewed.
+ */
+export const REWRITES = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/directory-edition/rewrites.json'), 'utf8'));
 
 /** Frontmatter keys this edition keeps; everything else is rewritten into the body or dropped. */
 export const ALLOWED_FRONTMATTER = new Set(['name', 'description']);
@@ -95,16 +102,29 @@ function walk(dir, rel = '') {
   return out;
 }
 
+/** Applies every rewrite for one file; each passage must match exactly once. */
+function applyRewrites(rel, text) {
+  let out = text;
+  for (const r of REWRITES.filter(x => x.file === rel)) {
+    const count = out.split(r.find).length - 1;
+    if (count !== 1) throw new Error(`directory rewrite for ${rel} matches ${count} times: ${r.find.slice(0, 80)}`);
+    out = out.replace(r.find, () => r.replace);
+  }
+  return out;
+}
+
 /** The edition as a sorted map of relative path → file contents (Buffer). */
 export function buildEdition() {
   const files = new Map();
+  const missing = [...new Set(REWRITES.map(r => r.file))].filter(rel => !fs.existsSync(path.join(SOURCE, rel)));
+  if (missing.length) throw new Error(`directory rewrites name files that do not exist: ${missing.join(', ')}`);
   for (const rel of walk(SOURCE).sort()) {
     if (rel === 'README.md' || SKIPPED_FILES.has(rel)) continue;
     const ext = path.extname(rel).toLowerCase();
     if (!ALLOWED_EXTENSIONS.has(ext)) continue;
     const source = fs.readFileSync(path.join(SOURCE, rel));
     if (source.subarray(0, 2).toString('latin1') === '#!') continue;
-    if (ext === '.md') files.set(rel, Buffer.from(transformMarkdown(rel, source.toString('utf8'))));
+    if (ext === '.md') files.set(rel, Buffer.from(transformMarkdown(rel, applyRewrites(rel, source.toString('utf8')))));
     else if (rel === '.claude-plugin/plugin.json') {
       const manifest = JSON.parse(source.toString('utf8'));
       delete manifest.hooks;
