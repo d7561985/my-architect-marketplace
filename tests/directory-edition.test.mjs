@@ -75,3 +75,18 @@ test('the README explains the directory edition and connects without a key', () 
   assert.match(readme, /no hooks and no helper scripts/);
   assert.match(readme, /Install one edition only/);
 });
+
+test('nothing calls the plugin read-only, and the README says what its tools change', () => {
+  for (const rel of markdown) {
+    const lines = text(rel).split('\n');
+    if (lines[0] !== '---') continue;
+    const frontmatter = lines.slice(1, lines.indexOf('---', 1)).join('\n');
+    assert.doesNotMatch(frontmatter, /read[- ]only|never (?:edits|mutates|changes|writes)/i, rel);
+  }
+  assert.doesNotMatch(text('.claude-plugin/plugin.json'), /read[- ]only/i);
+  const readme = text('README.md');
+  assert.match(readme, /## What it reads and changes/);
+  assert.match(readme, /Write tools create and update/);
+  assert.match(readme, /some tools delete/);
+  assert.doesNotMatch(readme, /read[- ]only|stays? in (?:the|your) account/i);
+});

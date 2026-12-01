@@ -17,6 +17,10 @@ The MCP server is `https://my-architect.app/mcp`. You sign in once with your Goo
 
 This is the edition published in the Anthropic plugin directory. It has the skills, agents, commands and the MCP connection, but no hooks and no helper scripts. The full edition from the `d7561985/my-architect-marketplace` marketplace adds checks at the start of each Claude Code session and the scripts behind `/my-architect:init` traceability and migration packages. Install one edition only; installing both loads the skills twice.
 
+## What it reads and changes
+
+The plugin's MCP server works on your My Architect projects in both directions. Read tools return project context, requirements, issues, documents and diagrams. Write tools create and update work items, requirements, issues, documents and diagrams, claim and report work in the shared epic queue and apply migration packages; some tools delete nodes, requirements or documents. Each tool declares whether it reads, changes or deletes data, so Claude can ask you before it runs a tool that changes or deletes something. Changes are saved to the project on my-architect.app, and everyone with access to that project sees them.
+
 ## Privacy and support
 
 The plugin sends requests only to My Architect. Read the [privacy policy](https://my-architect.app/privacy.html) for how project data is handled. Documentation lives at [my-architect.app/docs](https://my-architect.app/docs/), and questions or problems go to [GitHub issues](https://github.com/d7561985/my-architect-marketplace/issues).

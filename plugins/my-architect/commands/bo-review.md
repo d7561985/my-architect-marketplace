@@ -1,5 +1,5 @@
 ---
-description: Review an epic/initiative through Business-Owner eyes — read-only findings table, author applies fixes
+description: Review an epic/initiative through Business-Owner eyes — a findings table; the author applies the fixes
 argument-hint: "[epic file path or doc/node id]"
 ---
 

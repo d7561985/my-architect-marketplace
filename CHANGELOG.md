@@ -4,6 +4,11 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.3.1] — 2026-12-01
+
+### Fixed
+- The Anthropic directory refused 3.3.0 because component descriptions called parts of the plugin read-only while its MCP server has tools that write. The descriptions of `context-reviewer`, `initiative-reviewer`, `progress-auditor` and `/my-architect:bo-review` now say what they return instead of calling themselves read-only; their bodies still keep them from changing the project. Both READMEs gain a section "What it reads and changes" that lists what the write tools create, update and delete. A directory-edition test keeps read-only wording out of descriptions and the manifest and requires that section.
+
 ## [3.3.0] — 2026-11-30
 
 ### Added

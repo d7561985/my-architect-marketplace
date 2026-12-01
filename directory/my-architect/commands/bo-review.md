@@ -1,5 +1,5 @@
 ---
-description: Review an epic/initiative through Business-Owner eyes — read-only findings table, author applies fixes
+description: Review an epic/initiative through Business-Owner eyes — a findings table; the author applies the fixes
 ---
 
 Use the **myarchitect** skill, **Workflow R** (Business-Owner review). Dispatch the **initiative-reviewer** agent on `$ARGUMENTS` — a file path, or a my_architect doc/node id (resolve `pid` via the skill's setup ladder when needed):

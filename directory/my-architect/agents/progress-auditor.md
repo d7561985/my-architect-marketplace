@@ -1,6 +1,6 @@
 ---
 name: progress-auditor
-description: Read-only audit of a my_architect project — per-release and per-epic done-vs-open, with drift flags. Invoke when the user asks "what's the progress?", "что сделано?", "сколько осталось", "are we on track for <release>?", or wants a status snapshot. Separates legacy child progress from shared epic stages, claims, waits and confirmed delivery. Never mutates the project.
+description: Progress audit of a my_architect project — per-release and per-epic done-vs-open, with drift flags. Invoke when the user asks "what's the progress?", "что сделано?", "сколько осталось", "are we on track for <release>?", or wants a status snapshot. Separates legacy child progress from shared epic stages, claims, waits and confirmed delivery. Reports findings; any change is left to the user.
 ---
 > **Tools.** Use only these tools: `get_scoped_context`, `get_scoped_context_detail`, `get_scoped_context_details`, `get_product_evolution_capabilities`, `get_product_evolution`, `get_product_evolution_section`, `get_product_evolution_detail`, `get_epic_flow_capabilities`, `get_product_evolution_triage`, `get_next_child_work`, `get_project_context`, `get_epic_flow`, `get_epic_flow_history`, `get_epic_flow_detail`, `get_next_epic`, `get_product_catalog`, `search_product_features`, `get_node`, `get_doc`, `get_requirements`, `get_issues`, `get_next_task`, `validate_project`, `Read`, `Grep`, `Glob`, `Bash`. Do not call any other tool, even when it is available.
 
