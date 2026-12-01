@@ -19,6 +19,8 @@ test('the practices skill carries actionable general practices and the lifecycle
   assert.match(skill, /\*\*Приоритет:\*\* прямые слова владельца в текущем разговоре → правила проекта/);
   assert.match(skill, /Свободный текст человека недетерминирован\.\*\* Его понимает модель, а код проверяет то, что она вернула/);
   assert.match(skill, /«Готово» = выкачено \+ принято запуском \+ трекер и документы обновлены/);
+  assert.match(skill, /\*\*Мёрж — только после прочитанного зелёного CI на тот же коммит\.\*\* Ожидание CI и мёрж — отдельные шаги/);
+  assert.match(skill, /Не сцепляй ожидание CI и мёрж в одну команду без проверки результата/);
   assert.match(skill, /«Этого нет», «не умеет», «единственный» — после прямого запроса к источнику/);
   assert.ok(skill.split('\n').length <= 200, 'core stays compact');
   assert.match(read('skills/design/SKILL.md'), /\*\*Показ и интерфейс\.\*\*[^\n]*\[practices\]\(\.\.\/practices\/SKILL\.md\)/);
