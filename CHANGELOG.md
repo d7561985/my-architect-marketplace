@@ -4,6 +4,13 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.3] — 2026-12-07
+
+### Changed
+- The owner answers an epic decision in Claude instead of on the website. The reference `skills/myarchitect/references/epic-flow.md` has a section «Решение владельца в окне Claude»: when the owner has to allow an action (an `account-session` policy, a confirmation of the agent's own work that it may not make, or any choice that is the owner's), the agent records `request_decision` with the full blocked action, for delivery the whole `confirm_delivery`, then calls `ask_owner_decision`. My Architect 1.24 shows the owner a dialog in Claude and records the choice from the owner's account. The agent cannot answer for the owner and is told not to look for another channel to confirm its own work.
+- Each answer code (`OWNER_DIALOG_OAUTH_REQUIRED`, `OWNER_DIALOG_REMOTE_ONLY`, `OWNER_DIALOG_UNSUPPORTED`, `EPIC_DECISION_REQUIRED`, `EPIC_DECISION_STALE`) has what to do. The dialog needs Claude Code with the plugin's signed-in connector; an API-key connection is refused because agents can read the key.
+- The directory edition on `main` is rebuilt as usual; the `directory-scan` branch that the Claude directory reads is not touched while the appeal is open.
+
 ## [3.4.2] — 2026-12-07
 
 ### Changed
