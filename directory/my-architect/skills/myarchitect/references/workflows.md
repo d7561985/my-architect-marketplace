@@ -88,7 +88,7 @@ Node-forming mechanics (preset levels, title lint, `build_hierarchy`, reclassifi
 
    Уже сохранённый `done` — факт **статуса в Архитекторе**, а не прочитанный отчёт тестов. Если тестовые доказательства старой работы не проверялись, в summary укажи «статус done, доказательства в этом ходу не проверены»; не придумывай прежние прогоны. Исправление ошибочного `closed` на `open` не требует придумывать доказательства закрытой части.
 
-2. **Закрой обычную выполненную ноду.** Для самого managed epic этот legacy вызов запрещён: сначала шаги доказанных requirement updates ниже, затем `submit_review` с актуальными criteria/requirement IDs/artifact/evidence и подтверждение по принятой policy только при поддерживаемом verifier из [epic-flow.md](epic-flow.md). Missing policy/verifier и stale review остаются незавершёнными явно; не поднимай legacy status.
+2. **Закрой обычную выполненную ноду.** Для самого managed epic этот legacy вызов запрещён: сначала шаги доказанных requirement updates ниже, затем `submit_review` с актуальными criteria/requirement IDs/artifact/evidence и решением по карте (`map`, [epic-flow.md](epic-flow.md#решение-по-карте-при-передаче)) и подтверждение по принятой policy только при поддерживаемом verifier из [epic-flow.md](epic-flow.md). Missing policy/verifier и stale review остаются незавершёнными явно; не поднимай legacy status.
 
    Для managed child сначала освободи **свой** `release_child`, сохранив result/evidence в reason или связанном документе; затем заверши без `summary`, сохраняя description исходного scope:
    ```

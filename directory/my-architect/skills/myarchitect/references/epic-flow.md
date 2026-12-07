@@ -193,10 +193,35 @@ apply_epic_flow_command({ pid, command: {
 ```ts
 action: { type: 'submit_review', nodeId, claimId,
   criteria: fullCheckedCriteria, requirementIds: checkedRequirementIds,
-  artifactRevision: verifiedArtifactRevision, evidence: verifiedReferences }
+  artifactRevision: verifiedArtifactRevision, evidence: verifiedReferences,
+  map: { decisions: [{ featureId, outcome: 'live' | 'not-yet', note }] } }
 ```
 
 `criteria` — полный непустой текст, `requirementIds` и `evidence` — массивы строк, `artifactRevision` — проверенный идентификатор артефакта. Это переход из in-progress без wait. Сервер сам вычисляет baseline по текущему scope/descendants, применимым/унаследованным требованиям, их wording/status/fields, критериям, artifactRevision и policy. Он дополняет обязательные связанные IDs; пропуски не дают исключить требование. Не передавай выдуманные `baseline`/`requirementRevision`. Полной истории редакций требований этот контракт не создаёт.
+
+### Решение по карте при передаче
+
+С app/MCP 1.20.0 передача без `map` не записывается: карта продукта должна знать, что поменялось у людей. Порядок:
+
+1. **Найди затронутые фичи.** Это фичи каталога, у которых есть impact с `nodeId` эпика или любой его работы (`get_product_catalog`, поле `impacts`). Если работа создаёт, меняет или убирает фичу, а связи нет, сначала добавь impact (`replace_product_catalog` с текущей revision). Не пропускай фичу, чтобы обойти гейт.
+2. **По каждой затронутой фиче одно решение** `{featureId, outcome, note}`:
+   - `live`: людям это уже работает. Сначала сохрани каталог: lifecycle фичи `available` (для удаления `retired`, это `liveMeans` в ответе сервера), в summary доказательство текущего поведения (версия, PR, проверка). Потом передавай. `note` называет это доказательство.
+   - `not-yet`: людям это ещё не работает (не выкачено, ждёт проверки, за флагом). `note` говорит почему. Lifecycle ради гейта не меняй.
+3. **Эпик вне карты.** Работа, которая не меняет ни одну фичу (процесс, внутренний инструмент) и ни с чем не связана, передаёт `map: { decisions: [], outsideMapReason: '<почему это не продуктовая работа>' }`. Если связи есть, `outsideMapReason` отклоняется: дай решения по фичам.
+4. **Подтверждение сверяет снова.** `confirm_delivery` перечитывает каталог: если фича с решением `live` больше не в `liveMeans`, ответ `EPIC_REVIEW_STALE`. Верни эпик из review, приведи карту в порядок и передай снова.
+
+Коды отказа передачи (review не записан):
+
+| Код | Что делать |
+|---|---|
+| `EPIC_MAP_DECISION_REQUIRED` | В `details.features` фичи без решения: дай решение по каждой. |
+| `EPIC_MAP_LINK_REQUIRED` | Эпик и его работы не связаны ни с одной фичей: свяжи фичу, которую он меняет, или передай `outsideMapReason`. |
+| `EPIC_MAP_DECISION_UNLINKED` | Решение для фичи, не связанной с эпиком: свяжи её через impacts или убери решение. |
+| `EPIC_MAP_DECISION_MISMATCH` | `live`, а каталог показывает другое: сначала сохрани каталог, потом передавай. Если людям ещё не работает, это `not-yet`. |
+| `EPIC_MAP_DECISION_INVALID` | Два решения на одну фичу или `outsideMapReason` при связанных фичах: исправь `map`. |
+| `EPIC_MAP_SOURCE_UNAVAILABLE` | Каталог не прочитан: повтори позже, гейт не обходи. |
+
+Каждый отказ кладёт в `details.howTo` ту же инструкцию, в `details.features` список фич с `lifecycle` и `liveMeans`. Старые review без `map` сохраняются, подтверждение сверяет только записанные решения `live`. Поле `map` понимают удалённый MCP (`https://my-architect.app/mcp`) и npm-пакет `@my-architect/mcp` с версии 1.22.0. Клиент из npm-пакета старше 1.22.0 отклоняет `map` ещё до сервера: обнови пакет до последней версии и перезапусти процесс.
 
 Изменение релевантного требования (включая последующий перевод статуса), scope, добавление применимого требования или любой revision policy делает прежнюю проверку stale. Даже WIP-only policy change сейчас инвалидирует её; это консервативная граница модели. Нерелевантное требование или только updatedAt сами по себе — не причина повторять весь аудит. При `EPIC_REVIEW_STALE` перечитай затронутое, верни review с причиной, выполни нужные проверки и отправь новую submission. Не меняй baseline/ожидаемую revision ради прохождения гейта.
 
