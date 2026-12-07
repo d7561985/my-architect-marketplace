@@ -4,6 +4,14 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.2] — 2026-12-07
+
+### Changed
+- Handing an epic over for review (`submit_review`) now explains the map decision that My Architect 1.20 and later require. The reference `skills/myarchitect/references/epic-flow.md` has a section «Решение по карте при передаче»: find the catalog features the epic and its work items touch through impacts, link a changed feature first, give one decision per feature (`live` only after the catalog is saved with the feature available or retired and evidence in its summary, `not-yet` with a reason), pass `outsideMapReason` only for an epic that links to no feature, and expect `confirm_delivery` to check `live` again. Each refusal code (`EPIC_MAP_DECISION_REQUIRED`, `EPIC_MAP_LINK_REQUIRED`, `EPIC_MAP_DECISION_UNLINKED`, `EPIC_MAP_DECISION_MISMATCH`, `EPIC_MAP_DECISION_INVALID`, `EPIC_MAP_SOURCE_UNAVAILABLE`) has what to do. Before, an agent learned the rule only from the server's refusal.
+- The close workflow and the epic-flow behavior scenarios include the map decision in the hand-over.
+- The guidance names the clients that send `map`: the remote server and the npm package `@my-architect/mcp` from 1.22.0. A client from an older npm package refuses the field before it reaches the server; update the package and restart the process.
+- The directory edition on `main` is rebuilt as usual; the `directory-scan` branch that the Claude directory reads is not touched while the appeal is open.
+
 ## [3.4.1] — 2026-12-01
 
 ### Changed
