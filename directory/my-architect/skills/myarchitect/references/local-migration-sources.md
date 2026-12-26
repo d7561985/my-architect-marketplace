@@ -1,6 +1,3 @@
-
-> **Directory edition.** This edition has no helper scripts. A step below that runs `scripts/*.mjs` needs the full edition from the `d7561985/my-architect-marketplace` marketplace in Claude Code. Without it, tell the user which step was skipped and why; do not imitate the script by hand.
-
 # Локальные источники: полная копия объявленного каталога
 
 Читать после [инвентаризации старого проекта](product-migration.md), когда поручение требует сохранить локальный `.architect` или другой **явно выбранный каталог**. Это offline-копия всех поддерживаемых файлов выбранного root и проверка изолированного восстановления. Она не выполняет semantic reconciliation, удалённую загрузку, migration apply/rollback или принятие Product Map. [Серверный backup](migration-backup.md) остаётся отдельной операцией с другим scope.
@@ -71,25 +68,10 @@ Inventory заново проверяет exact capture, читает blobs бе
 
 Ни самый большой индекс, ни новый timestamp не выбирают семантического победителя. Проверяй все variants и объявленные внешние roots (curated tests, retained registries, CI scripts, config) отдельно; родительский .architect не покрывает их автоматически. Metadata limit/100000 records — fail, не усечение. Для передачи совместимому migration package загружай весь JSON программно, сохраняя records/source provenance, вместо ручного копирования первой страницы. Передача на удалённый сервер должна входить в поручение; offline inventory не отправляет ничего сам.
 
-## 6. Производная локальная проекция после применённого пакета
+## 6. После применённого пакета
 
-Используй отдельный сетевой bridge `scripts/export-migration-package.mjs` из фактически подготовленного совместимого плагина. Он выполняет свежую серверную проверку и сохраняет полный `MigrationPackageResult` в новый приватный JSON, проверяя pid, packageId, proposalDigest и receipt. Этот bridge есть только в полной версии плагина; версия для каталога ключей из окружения не читает. Родитель output-файла должен быть существующим приватным каталогом вне проекта. Не придумывай квитанцию вручную и не подставляй MCP compact summary.
-
-```text
-node <plugin-root>/scripts/export-migration-package.mjs --pid <pid> --package-id <package-id> --expected-proposal-digest <sha256> --output-file <absolute-private-new-json>
-```
-
-Проверяй exit status и bounded JSON с `freshVerification:'passed'`, точными идентификаторами и hash. Сетевой helper не является offline CLI: он делает явный запрос к настроенному серверу, но не пишет в source root. Повторная verify обычно имеет новое время, поэтому используй новый output-файл и сохраняй прежний. При ошибке старый файл не перезаписывается; исход операции сверяется по тому же packageId. Полная schema validation повторяется в offline projection. Эта переданная квитанция не является независимой локальной аутентификацией сервера. Подробнее: [migration package](migration-package.md).
-
-```text
-my-architect-mcp local-migration projection-source-digest --source-root <absolute-architect-root>
-my-architect-mcp local-migration projection --pid <pid> --source-root <absolute-architect-root> --expected-source-digest <returned-sha256> --expected-proposal-digest <package-sha256> --input-file <absolute-private-receipt-json>
-```
-
-Этот шаг создаёт **новый** `migration-projection-<packageId>-<operationId>.json` с package-owned delta, provenance, направлением apply/rollback и проверенной по формату квитанцией. Он не заменяет requirements-index.json, snapshot.json или retained records; sync/Doctor/source scripts не запускаются. Вход до96MiB (полный ответ включает request и inventory), файл проекции приватный. Явный root не выбирается из cwd и не может быть `/` или symlink.
-
-Новая запись требует совпадения исходного fingerprint и сохранности прежних файлов после записи. Уже существующая побайтно совпавшая квитанция даёт `replayed:true,sourceCheck:not-performed`: поздние чужие изменения не объявляются проверенными. Различающийся файл, stale source, неполная историческая verification или неправильные pid/digest дают отказ с сохранением данных. После неизвестного исхода проверяй тот же файл/операцию, не меняй ID ради зелёного результата. Rollback создаёт отдельную обратную проекцию, прежние квитанции сохраняются. Связь requirements с фичами агент читает из этой проекции вместе с сохранёнными исходными реестрами; не выдавай additive sidecar за полную перегенерацию старого индекса.
+Локальную проекцию применённого пакета плагин не строит: для неё нужен полный ответ серверной проверки, а MCP возвращает компактный. Не придумывай квитанцию вручную и не подставляй вместо неё summary. Каноном остаётся пакет на сервере; связь requirements с фичами читай через `get_migration_package` и каталог, а сохранённые локальные реестры не меняй. Подробнее: [migration package](migration-package.md).
 
 ## От inventory к prepare
 
-Для передачи всех metadata без пересборки моделью используй offline `prepare-migration-package.mjs compose --inventory-file <полный metadata JSON>` вместе с самостоятельным семантическим планом. Затем actual MCP `prepare_migration_package` либо отдельный explicit HTTP file bridge; точные флаги и recovery — [migration-package.md](migration-package.md). Compose сохраняет все records/variants и не принимает решение за агента. Полнота root, semantic readiness затронутого среза и доступность продукта проверяются раздельно.
+Передай все metadata вместе с самостоятельным семантическим планом через actual MCP `prepare_migration_package`; порядок, пределы и recovery — [migration-package.md](migration-package.md). Все records/variants сохраняются, решение о соответствии принимает агент. Полнота root, semantic readiness затронутого среза и доступность продукта проверяются раздельно.
