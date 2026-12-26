@@ -19,8 +19,10 @@
    ```bash
    git fetch origin
    c=$(git commit-tree 'origin/main^{tree}' -p origin/directory-scan -p origin/main -m "release: plugin X.Y.Z to the directory")
-   git diff --quiet origin/main "$c" && git push origin "$c:refs/heads/directory-scan"
+   git diff --quiet origin/main "${c}" && git push origin "${c}:refs/heads/directory-scan"
    ```
+
+   Скобки в `${c}` обязательны: в zsh запись `"$c:refs/…"` портит имя ветки, и отправка не проходит.
 
    С этого момента идёт проверка: пуш виден каталогу за минуты, плановая проверка примерно раз в 6 часов. Ускорить: Check for new commits / Submit latest version на странице плагина.
 6. Прошла проверка: при включённой автопубликации версия выходит сама либо ждёт проверяющего Anthropic. Пока новая не вышла, людям отдаётся прежняя.
