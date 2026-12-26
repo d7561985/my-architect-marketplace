@@ -4,6 +4,46 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.4] — 2026-12-26
+
+### Added
+- `SECURITY.md`: how to report a vulnerability privately. The README of the directory edition links to it (policy 3.B).
+- The README of the directory edition has four example requests (policy 3.E asks for at least three).
+- `docs/directory-publishing.md`: the requirements of the Anthropic directory, the steps to publish a new version there and the history of refusals. `CLAUDE.md` points to it.
+- Tests for what the directory refuses or asks for: no advice to an agent to update or install a package, client or plugin; example requests and a private vulnerability channel in the README; one current icon in both editions.
+
+### Changed
+- The directory edition no longer tells the agent to update an old MCP client. It names the version limit, tells the person and works through the plugin's remote server. The full edition keeps its wording.
+- Both editions carry the current My Architect mark, the same as on my-architect.app.
+
+## [3.4.3] — 2026-12-07
+
+### Changed
+- The owner answers an epic decision in Claude instead of on the website. The reference `skills/myarchitect/references/epic-flow.md` has a section «Решение владельца в окне Claude»: when the owner has to allow an action (an `account-session` policy, a confirmation of the agent's own work that it may not make, or any choice that is the owner's), the agent records `request_decision` with the full blocked action, for delivery the whole `confirm_delivery`, then calls `ask_owner_decision`. My Architect 1.24 shows the owner a dialog in Claude and records the choice from the owner's account. The agent cannot answer for the owner and is told not to look for another channel to confirm its own work.
+- Each answer code (`OWNER_DIALOG_OAUTH_REQUIRED`, `OWNER_DIALOG_REMOTE_ONLY`, `OWNER_DIALOG_UNSUPPORTED`, `EPIC_DECISION_REQUIRED`, `EPIC_DECISION_STALE`) has what to do. The dialog needs Claude Code with the plugin's signed-in connector; an API-key connection is refused because agents can read the key.
+- The directory edition on `main` is rebuilt as usual; the `directory-scan` branch that the Claude directory reads is not touched while the appeal is open.
+
+## [3.4.2] — 2026-12-07
+
+### Changed
+- Handing an epic over for review (`submit_review`) now explains the map decision that My Architect 1.20 and later require. The reference `skills/myarchitect/references/epic-flow.md` has a section «Решение по карте при передаче»: find the catalog features the epic and its work items touch through impacts, link a changed feature first, give one decision per feature (`live` only after the catalog is saved with the feature available or retired and evidence in its summary, `not-yet` with a reason), pass `outsideMapReason` only for an epic that links to no feature, and expect `confirm_delivery` to check `live` again. Each refusal code (`EPIC_MAP_DECISION_REQUIRED`, `EPIC_MAP_LINK_REQUIRED`, `EPIC_MAP_DECISION_UNLINKED`, `EPIC_MAP_DECISION_MISMATCH`, `EPIC_MAP_DECISION_INVALID`, `EPIC_MAP_SOURCE_UNAVAILABLE`) has what to do. Before, an agent learned the rule only from the server's refusal.
+- The close workflow and the epic-flow behavior scenarios include the map decision in the hand-over.
+- The guidance names the clients that send `map`: the remote server and the npm package `@my-architect/mcp` from 1.22.0. A client from an older npm package refuses the field before it reaches the server; update the package and restart the process.
+- The directory edition on `main` is rebuilt as usual; the `directory-scan` branch that the Claude directory reads is not touched while the appeal is open.
+
+## [3.4.1] — 2026-12-01
+
+### Changed
+- The `practices` skill, section «Проверка и приёмка», adds a rule: merge only after reading a green CI result for the same commit. Waiting for CI and merging are separate steps; a red run is investigated and rerun even when the cause is outside the code (network, a tool download); a command that waits for CI and merges without checking the result is not used. When the repository cannot require the check itself (branch protection unavailable), the agent's own check is the guard.
+
+## [3.4.0] — 2026-12-01
+
+### Added
+- Product lines: a new reference `skills/myarchitect/references/product-line.md` for projects that ship several products of one kind from shared features (games on one engine, sites of one builder). It covers setting up the line and its products, the requirement level derived from where a requirement lives (core of the line, a feature, a condition on features, one product), the plan of a product before tasks, verification records by the implementation a product takes, handoff contracts between disciplines, art and animation inside the feature, and the release record. Needs My Architect 1.14 or later; on an older server the skill says the line is not supported and keeps the ordinary workflow.
+- `/my-architect:init` asks the owner, one question at a time, whether the project is a product line, what its unit is called, which products exist and which areas are core; the agent builds the rest from sources.
+- Workflow Z and the `feature-author` agent propose a requirement's level in a product line; moving an existing requirement between levels stays the owner's decision. Workflow A records the release of a line product with `get_release_draft` and `record_release` before delivery is confirmed.
+- Behavior scenarios `product-line-evals.json` (authored, not yet run) and a static guidance test.
+
 ## [3.3.5] — 2026-12-01
 
 ### Changed
@@ -13,10 +53,17 @@ This project follows [Semantic Versioning](https://semver.org/).
   - it shows rules for `AGENTS.md` and `CLAUDE.md` instead of writing them, at init, in the workflow contract and in lesson routing (policy 1.G);
   - it has no personal level: no personal rules from a repository and no host memory (policy 1.G, 2.F).
 - The directory README gains "What it runs, reads and sends".
-- Versions 3.3.3 and 3.3.4 were used only for scan checks on a separate branch and were never released.
+- Version 3.3.4 was used only for a scan check on a separate branch and was never released.
 
 ### Added
 - Directory-edition tests: no install, download or environment key anywhere in the edition; no personal rules, host memory or writes to agent instruction files; every rewrite lands and names its reason.
+
+## [3.3.3] — 2026-12-01
+
+### Fixed
+- The directory portal showed the letter "M" instead of the plugin icon: `plugin.json` had no `icon` key, and the directory reads the listing icon only from that key. Both editions now set `"icon": "./.claude-plugin/icon.png"`.
+- The icon was a 180 px picture stretched to 512 px and looked blurry. It is now redrawn as a vector and rendered at 512 × 512.
+- Tests require the `icon` key in both editions and a square PNG from 512 px, under the 256 KB limit of the directory edition.
 
 ## [3.3.2] — 2026-12-01
 

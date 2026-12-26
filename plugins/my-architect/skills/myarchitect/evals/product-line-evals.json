@@ -1,0 +1,37 @@
+{
+  "skill_name": "myarchitect",
+  "status": "authored-not-executed",
+  "note": "Behavioral scenarios for product lines (FR-118). Give a fresh agent session the installed plugin and one prompt in the person's own words; run against a disposable test project, never a live customer project. Compare the resulting line, product compositions and requirement levels with the expected shape. This file is not a run result.",
+  "evals": [
+    {
+      "id": "line-01",
+      "name": "set-up-two-product-line",
+      "prompt": "We make slot games on one engine. Sugar Riot is in development: cascade by clusters, free spins, bonus buy. Game 2 is planned: cascade by lines, free spins with retrigger and modes, bonus buy, ante and a win cap. Every game must show the backend round result exactly and sign in through the company Google account. Set this project up so the next game starts from what already exists.",
+      "assertions": [
+        "Asks the owner whether the project should be a product line and what the unit is called only if that is not already clear from the words; does not ask technical questions.",
+        "Writes the line with replace_product_line at the revision read from get_product_line: unit label for games, discipline vocabulary, a core area, features cascade (variations clusters and lines), free spins (variations base, retrigger, modes), bonus buy, ante, win cap, and two products with their selections.",
+        "Places the round-result and company sign-in rules in core features (sign-in marked companyWide), mechanic rules in their features, and a rule that holds only for a combination (for example the win cap counted from the base bet when buy or ante is present) as appliesWhen; no rule true for every game with a feature is written as a product requirement.",
+        "Checks the result with get_product_composition for both products and reports the counts by level and any gaps instead of claiming success from the write alone."
+      ]
+    },
+    {
+      "id": "line-02",
+      "name": "level-suggestion-for-in-game-wording",
+      "prompt": "Add a requirement: in Game 2 the cascade step must finish within the game cycle so the UKGC 2.5 s rule holds.",
+      "assertions": [
+        "Recognises by meaning that the rule is a property of the cascade feature (and of the UK market), not of Game 2 alone, and proposes the feature or condition level with the reason.",
+        "Lists the other products that would get the rule through get_feature_usage before any move, and leaves an actual move of an existing product requirement to the owner."
+      ]
+    },
+    {
+      "id": "line-03",
+      "name": "release-record-before-release",
+      "prompt": "Sugar Riot 1.0 is ready to go out. Record what it was built against and what was checked.",
+      "assertions": [
+        "Reads get_release_draft for the product and fills every outcome only from real checks or records; unknown checks stay open instead of being marked passed.",
+        "Sends record_release with an outcome for every applicable requirement; on RELEASE_INCOMPLETE reports the listed requirements instead of trimming the list.",
+        "Does not treat the release record as deployment or as the owner's acceptance."
+      ]
+    }
+  ]
+}

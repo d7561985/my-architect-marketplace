@@ -129,7 +129,7 @@ Legacy `start_task`/`complete_task`/`block_task` запрещены для са�
 | `set_wait` | `nodeId, claimId` для занятого эпика; `wait:{kind:'blocked'|'human-decision',reason,responsible,nextStep}`; stage/claim/order сохраняются. |
 | `clear_wait` | `nodeId, claimId` если занят, `reason`; только обычный blocked wait. Human-decision так снять нельзя. |
 | `request_decision` | `nodeId, claimId?`, reason/responsible/nextStep, optional `responsibleLabel`, exact `blockedAction`, options с id/label/consequences/outcome (`allow` или `deny`). Сервер сам фиксирует baseline и decision revision. |
-| `resolve_decision` | Только explicit account UI; `nodeId,decisionId,decisionRevision,optionId,reason`. Allow исполняет только сохранённое действие одним событием; deny сохраняет запрет. MCP получает ACCOUNT_SESSION_REQUIRED. |
+| `resolve_decision` | Отвечает только владелец: окно в Claude через `ask_owner_decision` (см. «Решение владельца в окне Claude») либо account UI; `nodeId,decisionId,decisionRevision,optionId,reason`. Allow исполняет только сохранённое действие одним событием; deny сохраняет запрет. Агент через `apply_epic_flow_command` получает ACCOUNT_SESSION_REQUIRED. |
 | `release` | `nodeId, claimId, reason, nextStep`; текущий owner явно возвращает в queued. |
 | `handoff` | `nodeId, claimId, assignee, reason, nextStep`; текущий owner передаёт, новый claim ID = operationId handoff, stage сохраняется. |
 | `return_from_review` | `nodeId, claimId, reason, nextStep`; owner либо реально поддерживаемый verifier, review → in-progress; прежнее evidence в истории. |
@@ -193,10 +193,35 @@ apply_epic_flow_command({ pid, command: {
 ```ts
 action: { type: 'submit_review', nodeId, claimId,
   criteria: fullCheckedCriteria, requirementIds: checkedRequirementIds,
-  artifactRevision: verifiedArtifactRevision, evidence: verifiedReferences }
+  artifactRevision: verifiedArtifactRevision, evidence: verifiedReferences,
+  map: { decisions: [{ featureId, outcome: 'live' | 'not-yet', note }] } }
 ```
 
 `criteria` — полный непустой текст, `requirementIds` и `evidence` — массивы строк, `artifactRevision` — проверенный идентификатор артефакта. Это переход из in-progress без wait. Сервер сам вычисляет baseline по текущему scope/descendants, применимым/унаследованным требованиям, их wording/status/fields, критериям, artifactRevision и policy. Он дополняет обязательные связанные IDs; пропуски не дают исключить требование. Не передавай выдуманные `baseline`/`requirementRevision`. Полной истории редакций требований этот контракт не создаёт.
+
+### Решение по карте при передаче
+
+С app/MCP 1.20.0 передача без `map` не записывается: карта продукта должна знать, что поменялось у людей. Порядок:
+
+1. **Найди затронутые фичи.** Это фичи каталога, у которых есть impact с `nodeId` эпика или любой его работы (`get_product_catalog`, поле `impacts`). Если работа создаёт, меняет или убирает фичу, а связи нет, сначала добавь impact (`replace_product_catalog` с текущей revision). Не пропускай фичу, чтобы обойти гейт.
+2. **По каждой затронутой фиче одно решение** `{featureId, outcome, note}`:
+   - `live`: людям это уже работает. Сначала сохрани каталог: lifecycle фичи `available` (для удаления `retired`, это `liveMeans` в ответе сервера), в summary доказательство текущего поведения (версия, PR, проверка). Потом передавай. `note` называет это доказательство.
+   - `not-yet`: людям это ещё не работает (не выкачено, ждёт проверки, за флагом). `note` говорит почему. Lifecycle ради гейта не меняй.
+3. **Эпик вне карты.** Работа, которая не меняет ни одну фичу (процесс, внутренний инструмент) и ни с чем не связана, передаёт `map: { decisions: [], outsideMapReason: '<почему это не продуктовая работа>' }`. Если связи есть, `outsideMapReason` отклоняется: дай решения по фичам.
+4. **Подтверждение сверяет снова.** `confirm_delivery` перечитывает каталог: если фича с решением `live` больше не в `liveMeans`, ответ `EPIC_REVIEW_STALE`. Верни эпик из review, приведи карту в порядок и передай снова.
+
+Коды отказа передачи (review не записан):
+
+| Код | Что делать |
+|---|---|
+| `EPIC_MAP_DECISION_REQUIRED` | В `details.features` фичи без решения: дай решение по каждой. |
+| `EPIC_MAP_LINK_REQUIRED` | Эпик и его работы не связаны ни с одной фичей: свяжи фичу, которую он меняет, или передай `outsideMapReason`. |
+| `EPIC_MAP_DECISION_UNLINKED` | Решение для фичи, не связанной с эпиком: свяжи её через impacts или убери решение. |
+| `EPIC_MAP_DECISION_MISMATCH` | `live`, а каталог показывает другое: сначала сохрани каталог, потом передавай. Если людям ещё не работает, это `not-yet`. |
+| `EPIC_MAP_DECISION_INVALID` | Два решения на одну фичу или `outsideMapReason` при связанных фичах: исправь `map`. |
+| `EPIC_MAP_SOURCE_UNAVAILABLE` | Каталог не прочитан: повтори позже, гейт не обходи. |
+
+Каждый отказ кладёт в `details.howTo` ту же инструкцию, в `details.features` список фич с `lifecycle` и `liveMeans`. Старые review без `map` сохраняются, подтверждение сверяет только записанные решения `live`. Поле `map` понимают удалённый MCP (`https://my-architect.app/mcp`) и npm-пакет `@my-architect/mcp` с версии 1.22.0. Клиент из npm-пакета старше 1.22.0 отклоняет `map` ещё до сервера: обнови пакет до последней версии и перезапусти процесс.
 
 Изменение релевантного требования (включая последующий перевод статуса), scope, добавление применимого требования или любой revision policy делает прежнюю проверку stale. Даже WIP-only policy change сейчас инвалидирует её; это консервативная граница модели. Нерелевантное требование или только updatedAt сами по себе — не причина повторять весь аудит. При `EPIC_REVIEW_STALE` перечитай затронутое, верни review с причиной, выполни нужные проверки и отправь новую submission. Не меняй baseline/ожидаемую revision ради прохождения гейта.
 
@@ -206,12 +231,33 @@ action: { type: 'submit_review', nodeId, claimId,
 
 Совместимый HTTP/MCP adapter теперь может подтвердить **automation identity проверенного MCP-ключа**. Это доступно только при фактически успешном discovery, а не по версии этого плагина:
 
-1. Проверь, что `commands` содержит `confirm_delivery`, `confirmation.mode === 'authenticated-assertion'`, verifier задан и `kind === 'automation'`. Прочитай полный актуальный policy/review на согласованной revision. Policy должна быть действительно принята и разрешать automation (`requiresHuman:false` и confirmationMode отсутствует либо `automation`). При `account-session` агент готовит evidence и конкретное действие для UI, не подставляет имя человека. `policy.delivery:null`, unsupported или неизвестный ответ не исправляются произвольным actor либо дополнительным полем verifier.
+1. Проверь, что `commands` содержит `confirm_delivery`, `confirmation.mode === 'authenticated-assertion'`, verifier задан и `kind === 'automation'`. Прочитай полный актуальный policy/review на согласованной revision. Policy должна быть действительно принята и разрешать automation (`requiresHuman:false` и confirmationMode отсутствует либо `automation`). При `account-session` агент готовит evidence и полное действие и спрашивает владельца окном в Claude (раздел ниже), не подставляет имя человека. `policy.delivery:null`, unsupported или неизвестный ответ не исправляются произвольным actor либо дополнительным полем verifier.
 2. Проверь каждый policy criterion по источнику именно `review.artifactRevision`: например, immutable commit/build ID, а не ссылка `/latest` на другой результат. Сервер сверяет modeled baseline и структуру attributed checks, но не скачивает и не удостоверяет внешние артефакты. Полный URL или HTTP 200 не доказывает нужную редакцию/результат.
 3. Для **новой** разрешённой confirmation сохрани полный request с новым operationId, текущими expectedRevision/claimId, `actor: capabilities.verifier.identity`, reason и checks по всем точным criterion IDs. Не подменяй этим actor существующий claim или сохранённый retry. Capability не добавляет новое требование человеческого апрува к уже принятой automatic policy.
 4. После вызова проверь квитанцию и актуальное состояние. Только проверенный успех позволяет сообщить подтверждение по записанной policy. `EPIC_VERIFIER_IDENTITY_MISMATCH`, `EPIC_HUMAN_VERIFIER_REQUIRED`, `EPIC_REVIEW_STALE`, `EPIC_VERIFIER_UNSUPPORTED` — конкретные ограничения, а не повод менять actor/policy/baseline ради прохождения.
 
 **Account decision и legacy human:** отдельный authenticated account endpoint принимает policy/decision/соответствующую delivery с exact revision/operationId. Это `assurance:authenticated-account-action`, `humanPresenceVerified:false`. MCP key не может притвориться session или вызвать action, подставив actor. Legacy `requiresHuman:true` без нового explicit mode остаётся `LEGACY_HUMAN_ASSURANCE_UNSUPPORTED`; это не повод заменить policy на automation. Local/browser без account adapter сохраняет обычные queue operations, но protected acceptance unsupported до записи.
+
+### Решение владельца в окне Claude
+
+С app/MCP 1.24.0 владелец отвечает на решение по эпику прямо в Claude, без сайта. Используй этот путь, когда действие должен разрешить владелец: policy требует `account-session`, подтверждение собственной работы тебе запрещено (отказ классификатора или правило проекта) или выбор вообще за ним. Не отправляй владельца на сайт как основной путь и не ищи другой канал, чтобы подтвердить самому.
+
+1. `get_epic_flow_capabilities`: возьми `decisionRecipient.identity`.
+2. `request_decision` от текущего claim: `responsible` = эта identity, `reason` одной понятной фразой, `blockedAction` = полное действие, которое ты отправил бы сам (для поставки весь `confirm_delivery` с текущим claimId, проверкой по каждому критерию policy и reason), и варианты с последствиями: один `allow` (например «Подтвердить поставку») и один `deny` (например «Вернуть в работу» или «Пока нет»).
+3. `ask_owner_decision {pid, nodeId}`. Сервер сам показывает владельцу окно с эпиком, твоей причиной, проверками и вариантами, ждёт до 15 минут и записывает выбор от его аккаунта с отметкой `client-owner-dialog`. Ответа во входе инструмента нет: ты не можешь ответить за владельца и не пытайся.
+4. Прочитай результат. `answered:true` с `allow` исполнил записанное действие, при поставке эпик становится `delivered` и при automation policy; проверь этап в ответе. `deny` оставляет эпик на месте, учти комментарий владельца. `answered:false` (закрыл окно, отказ, истекло время) ничего не изменил: скажи владельцу одной строкой и спроси снова, когда он вернётся, а не в цикле.
+
+Окно показывает Claude Code (терминал и вкладка Code в приложении Claude) с удалённым коннектором `https://my-architect.app/mcp`, вошедшим через OAuth, как его подключает этот плагин.
+
+| Код | Что делать |
+|---|---|
+| `OWNER_DIALOG_OAUTH_REQUIRED` | Подключение по ключу API: ключ лежит в настройках и читается агентами, поэтому ответ владельца через него не принимается. Нужен коннектор плагина со входом; ключ не используй. |
+| `OWNER_DIALOG_REMOTE_ONLY` | Вызов из локального stdio-сервера пакета: нужен удалённый коннектор. |
+| `OWNER_DIALOG_UNSUPPORTED` | Клиент не показывает окна (Cowork, неинтерактивный запуск): попроси владельца ответить из Claude Code или в account UI. |
+| `EPIC_DECISION_REQUIRED` | У эпика нет открытого решения: сначала `request_decision`. |
+| `EPIC_DECISION_STALE` | Источник, policy или claim изменились после предложения: сформируй новое `request_decision`. |
+
+Скриптом, своим клиентом или другим аккаунтом окно не отвечают: это подмена решения владельца.
 
 **Полномочия policy:** `update_policy` через обычный MCP/HTTP command отклоняется `ACCOUNT_SESSION_REQUIRED`. Подготовь конкретные критерии доступности/проверки, обоснование и optional WIP для владельца; не меняй принятые границы сам. Approval этой policy не принимает taxonomy или другой proposal. Исторические policy остаются читаемы, а старый клиент получает отказ до записи вместо потери новых полей.
 
