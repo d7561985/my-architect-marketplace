@@ -4,6 +4,19 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.5] — 2026-12-26
+
+### Changed
+- The directory edition works on its own. It no longer mentions the hooks, scripts and commands it does not ship, and no longer points to the full edition or another marketplace. `/my-architect:init` looks for a traceability gate the project already has instead of running an installer. Migration packages go through the MCP server only: a package too large for a tool call is split into independent slices or reported, and the local projection of an applied package is not built.
+- The epic-flow reference of the directory edition no longer sends the agent to `details.howTo` in a server reply for instructions: the steps are in the reference itself.
+- The full edition keeps its hooks, scripts and wording; only its version number changes.
+
+### Fixed
+- The directory edition said that the plugin installs a SessionStart hook. A directory reviewer asked to remove that line on 2026-12-13, and 3.4.4 still had it.
+
+### Added
+- Tests for the directory edition: the text may not name a hook, script or command that is not shipped, link to a missing file, or send anyone to another edition or plugin of ours. The list of names comes from the full plugin's folders.
+
 ## [3.4.4] — 2026-12-26
 
 ### Added

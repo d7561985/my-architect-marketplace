@@ -16,8 +16,10 @@ const README = path.join(ROOT, 'scripts/directory-edition/README.md');
 /**
  * Passages of the full edition that this edition replaces, as exact text: it installs and downloads nothing, reads no
  * key from the environment, keeps no personal rules or host memory, and shows rules for AGENTS.md and CLAUDE.md
- * instead of writing them (Anthropic Software Directory Policy 1.G, 2.D, 2.F, 3.F). A passage that no longer matches
- * exactly once fails the build, so a change in the full edition cannot slip into this one unreviewed.
+ * instead of writing them (Anthropic Software Directory Policy 1.G, 2.D, 2.F, 3.F). It also drops every step that needs
+ * a hook, a script or a command this edition does not ship (2.B): no note sends the reader to another plugin for it.
+ * A passage that no longer matches exactly once fails the build, so a change in the full edition cannot slip into this
+ * one unreviewed.
  */
 export const REWRITES = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/directory-edition/rewrites.json'), 'utf8'));
 
@@ -33,11 +35,6 @@ const SKIPPED_DIRS = new Set(['hooks', 'scripts', 'tests', 'evals']);
  * is not Verified, and the command also needs `scripts/personal-rules.mjs`, which this edition does not ship.
  */
 const SKIPPED_FILES = new Set(['commands/personal-rules.md']);
-
-export const FULL_EDITION = 'the full edition from the `d7561985/my-architect-marketplace` marketplace';
-const SCRIPT_NOTE = `> **Directory edition.** This edition has no helper scripts. A step below that runs \`scripts/*.mjs\` needs ${FULL_EDITION} in Claude Code. Without it, tell the user which step was skipped and why; do not imitate the script by hand.`;
-const PERSONAL_RULES_NOTE = `> **Directory edition.** \`/my-architect:personal-rules\` is not in this edition: it copies rules from the user's own git repository into agent instruction files and needs ${FULL_EDITION} in Claude Code. Without it, tell the user so; do not fetch or copy rules from a repository by hand.`;
-const HOOK_NOTE = `> **Directory edition.** This edition has no hooks, so nothing checks \`.architect\` at session start. Run the checks this page describes yourself when the work needs them.`;
 
 /** Splits `---` frontmatter into top-level entries, each with its continuation lines. */
 function splitFrontmatter(text) {
@@ -80,9 +77,6 @@ function transformMarkdown(rel, text) {
     }
     // model: inherit and argument-hint only tune the host's defaults and menus; dropping them keeps behaviour.
   }
-  if (/scripts\/[\w-]+\.mjs|CLAUDE_PLUGIN_ROOT\}?\/scripts/.test(body)) notes.push(SCRIPT_NOTE);
-  if (/architect-health|code-graph-context|SessionStart hook/.test(body)) notes.push(HOOK_NOTE);
-  if (/my-architect:personal-rules/.test(body)) notes.push(PERSONAL_RULES_NOTE);
   const head = entries.length ? ['---', ...kept, '---'].join('\n') + '\n' : '';
   if (!notes.length) return head + body;
   const lead = body.startsWith('\n') ? '' : '\n';

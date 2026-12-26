@@ -1,6 +1,3 @@
-
-> **Directory edition.** This edition has no helper scripts. A step below that runs `scripts/*.mjs` needs the full edition from the `d7561985/my-architect-marketplace` marketplace in Claude Code. Without it, tell the user which step was skipped and why; do not imitate the script by hand.
-
 # Проверяемый пакет перехода: review → apply → verify → rollback
 
 Используй для порученной организации проекта либо additive adoption унаследованных сопоставлений в scope текущей задачи по [границе маршрутов](../SKILL.md#граница-обычной-записи-и-adoption). Отдельный запрос «мигрируй» не обязателен. Новая обычная дельта в уже разобранной области не требует повторной миграции; пустой current у явно новой proposed-фичи не является legacy-пробелом. Init сам по себе не разрешает массово переделать проект, а read-only поручение не разрешает prepare/apply. Этот протокол дополняет [сохранение сервера](migration-backup.md), [локальные источники](local-migration-sources.md) и [dry-run](product-migration.md). Старый bounded audit остаётся `canApply:false` — его результат не становится пакетом автоматически.
@@ -50,34 +47,17 @@ prepare_migration_package({pid, package:{
 
 Проверяй before **и** after, включая ссылку, удалённую из target, затронутые дочерние области и impacts. Binding не выбирает winning copy: весь объявленный physical inventory сохраняется, проверка включает identity/proposal closure и все объявленные варианты, даже с одинаковым содержимым. Conflicts, unresolved и account holds сохраняются; смена alias, package/feature ID их не отменяет. Серверная проверка недостающих вариантов остаётся по `(kind,id,payloadDigest)` — новая привязка сама по себе не доказывает наличие всех не объявленных идентичных физических копий. Полнота источников и сохранение raw originals остаются отдельной обязанностью.
 
-Перед review дочитай `section:'sourceBindings'`, exact JSON windows при `truncatedFields`, весь соответствующий inventory и свежий `reviewBlockers`. Compact summary не достаточен для смыслового решения. Offline compose сохраняет эти поля после объединения полных inventory, сетевой prepare helper тоже требует actual v3, даже для account mode или пустого `sourceBindings:[]`. Не добавляй пустое поле в старые запросы ради косметики.
+Перед review дочитай `section:'sourceBindings'`, exact JSON windows при `truncatedFields`, весь соответствующий inventory и свежий `reviewBlockers`. Compact summary не достаточен для смыслового решения. Actual v3 нужна даже для account mode или пустого `sourceBindings:[]`. Не добавляй пустое поле в старые запросы ради косметики.
 
 ### Полные metadata без переписывания моделью
 
-Семантический `plan.json` содержит все поля `package` из примера, включая `sources:[]`/`records:[]` для server metadata и явно отсутствующих источников. Это полная целевая карта с неизменёнными существующими записями, обоснованной дельтой и residual; helper не придумывает её.
+Семантический `plan.json` содержит все поля `package` из примера, включая `sources:[]`/`records:[]` для server metadata и явно отсутствующих источников. Это полная целевая карта с неизменёнными существующими записями, обоснованной дельтой и residual; недостающее не придумывай.
 
 Для server audit сохраняй точные record `key/sourceId/kind/id`, `payloadDigest = hash` прочитанного record, `pointer = key` как адрес audit record, `contentReference = server-audit:<snapshotToken>#<recordKey>`. Source сохраняет фактический id/kind/path/sha256; `reference = server-source:<relative path>`, `recordCount` равен числу всех включённых metadata данного source. Успешно прочитанный audit — `captured-client`, missing → `missing`, недоступный/пропущенный → `unavailable`; server backup проверяется отдельно. Не хешируй усечённый preview вместо исходного hash, не считай contentStatus вне scope прочитанным. В plan не помещаются private absolute paths. Сохрани исходный report/snapshot и exact details, чтобы адрес оставался проверяемым.
 
-Полный local inventory получи по [local-migration-sources.md](local-migration-sources.md). Сохранённый metadata файл передаётся целиком; не копируй список из summary. Поставляемый helper соединяет его с планом **offline**:
+Полный local inventory получи по [local-migration-sources.md](local-migration-sources.md). Сохранённый metadata файл передаётся целиком; не копируй список из summary. Соедини его с планом сам и передай через actual MCP `prepare_migration_package`: до вызова сам сверь pid, точный inventoryDigest, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется, conflict не дедуплицируется, `reviewMode` не добавляется по умолчанию.
 
-```sh
-node <plugin-root>/scripts/prepare-migration-package.mjs compose \
-  --pid <точный-pid> --plan-file <абсолютный-private-plan.json> \
-  --inventory-file <абсолютный-full-inventory.json> \
-  --output-file <абсолютный-new-private-request.json>
-```
-
-Повторяй `--inventory-file` для разных объявленных roots; без локальных источников опусти флаг. Проверяются pid, exact inventoryDigest, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется; conflict не дедуплицируется. `reviewMode` не добавляется по умолчанию. Выход `{pid,package}` — точный вход `prepare_migration_package`, не разрешение на применение. Входные файлы/родители private, без symlinks, regular input 0600; output эксклюзивный 0600, точный offline повтор идемпотентен. Источники и проект не изменяются, скрипты источников не исполняются.
-
-Для небольшого запроса используй actual MCP prepare с этим полным содержимым. Когда metadata не помещается в надёжный tool input, отдельный явный сетевой шаг передаёт **сохранённый** файл без усечения:
-
-```sh
-node <plugin-root>/scripts/prepare-migration-package.mjs prepare \
-  --request-file <абсолютный-private-request.json> \
-  --output-file <абсолютный-new-private-prepared-result.json>
-```
-
-Это authenticated HTTP bridge существующего prepare API, не MCP вызов и не offline команда. Этот helper есть только в полной версии плагина; версия для каталога ключей из окружения не читает. Перед POST проверяет actual capabilities выбранного режима. Запрос ограничен 16 MiB, каждый HTTP шаг 30 секундами, фактически прочитанный ответ 96 MiB; redirects запрещены, request/proposal hashes и точный pid/package проверяются, полный ответ хранится приватно, stdout содержит только compact receipt. Helper не review/apply/repair, не меняет mode при ошибке и не даёт authority через файл. При timeout сохрани input/output, прочитай тот же package ID через MCP до exact retry; новый output filename не означает новую logical operation.
+Когда metadata не помещается в надёжный tool input, не усекай её. Раздели работу на независимые срезы, каждый со всей своей source closure, либо скажи человеку, что пакет такого размера через MCP не передать, и сохрани план с остатком. При timeout сохрани запрос и прочитай тот же package ID через MCP до exact retry.
 
 Ответ prepare компактен. Дочитай полный diff, source coverage, конфликты и остаток:
 
@@ -141,32 +121,8 @@ Rollback выполняется только по действительному
 
 Программный rollback отличается от отмены package: выключение UI не разрешает старому binary писать новый формат. Новый plugin + старый backend → read-only/unsupported без пробной мутации. Старый plugin + новый backend сохраняет отдельные sidecars и проходит обычные доменные guards. Если доступны только локальные/browser данные без compatible backend, remote package unsupported; сохрани источники/предложение и не заявляй серверный apply.
 
-## Полный проверенный receipt → производный локальный sidecar
+## Результат пакета и локальные файлы
 
-MCP намеренно возвращает компактные ответы. **Не создавай фиктивный полный package JSON из summary** и не заполняй отсутствующие baseline/authority поля вручную. Для явного экспорта полного результата используй поставляемый standalone helper (это сетевой шаг, отдельно от offline CLI):
+MCP намеренно возвращает компактные ответы. **Не создавай фиктивный полный package JSON из summary** и не заполняй отсутствующие baseline/authority поля вручную. Полный ответ verify плагин на диск не выгружает, поэтому локальную проекцию пакета в `.architect` не строит: каноном остаётся применённый пакет на сервере, его читают через `get_migration_package`. Локальные requirements-index, snapshot и retained файлы из-за пакета не переписывай.
 
-```sh
-node <plugin-root>/scripts/export-migration-package.mjs \
-  --pid <точный-pid> --package-id <packageId> \
-  --expected-proposal-digest <proposalDigest> \
-  --output-file <абсолютный-приватный-файл.json>
-```
-
-Он (только в полной версии плагина) выполняет только настоящий POST verify с `{}`, запрещает redirects, ограничивает время 30 секундами и реально прочитанный ответ 96 MiB. Никогда не печатай ключи/полный ответ ради отладки. Parent output folder уже существует с private permissions, каждый ancestor без symlink; файл создаётся эксклюзивно 0600. Export сохраняет full JSON, проверяет точные identity/digests и свежую прошедшую integrity check; полную структурную схему повторно проверяет offline runtime ниже. Не представляй helper как независимую аутентификацию сервера или локальный offline сбор.
-
-Один файл хранит конкретный verification response. Точный повтор тех же bytes идемпотентен; новый verify обычно имеет новое время и требует **нового output filename**. Старый файл не перезаписывается. При неизвестном результате сначала проверь сохранённый output и package, не удаляй файл ради повторного вызова.
-
-После разрешённого обновления производного `.architect`, если у человека уже установлен `my-architect-mcp` (эта версия плагина его не ставит):
-
-```sh
-my-architect-mcp local-migration projection-source-digest --source-root <абсолютный-.architect>
-my-architect-mcp local-migration projection \
-  --pid <точный-pid> --source-root <абсолютный-.architect> \
-  --expected-source-digest <sourceDigest-из-предыдущего-ответа> \
-  --expected-proposal-digest <proposalDigest> \
-  --input-file <полный-сохранённый-verify-response.json>
-```
-
-Эти две команды offline: они не обращаются к серверу и не запускают source scripts. Offline runtime повторно вычисляет immutable request/proposal hashes и производный inventory по полному содержимому; совпадение строк digest при изменённом diff недостаточно. Предел full projection input: 96 MiB, 8 000 000 JSON nodes, depth 50; превышение не усекать. Входной result должен иметь bound pid/digest, актуальный passed `verificationCheck` и соответствующий apply/rollback receipt. Новый `migration-projection-<packageId>-<operationId>.json` сохраняет **только собственный diff пакета**, provenance и предоставленную квитанцию; он не заменяет requirements-index/snapshot и не объявляет весь продукт мигрированным. Исходные retained/unknown файлы не переписываются. Drift между fingerprint и созданием, symlink, конфликтный/повреждённый существующий файл приводят к отказу. Точный повтор имеет `sourceCheck:not-performed`: это повтор ранее сохранённого результата, не новая проверка других источников. После rollback добавляется отдельная квитанция; старые не удаляются.
-
-В checkpoint передай фактические receipts, SHA экспортированного полного ответа, local projection result, последнюю integrity check, scope coverage, конфликтующие варианты, неразобранные объекты, ссылки на принятые решения и следующий поддерживаемый вызов. Не сужай исходный тестовый набор и не выкидывай retained requirements из последующего обновления индексов.
+В checkpoint передай фактические receipts, последнюю integrity check, scope coverage, конфликтующие варианты, неразобранные объекты, ссылки на принятые решения и следующий поддерживаемый вызов. Не сужай исходный тестовый набор и не выкидывай retained requirements из последующего обновления индексов.
