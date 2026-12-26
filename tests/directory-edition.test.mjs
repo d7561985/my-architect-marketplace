@@ -36,8 +36,6 @@ test('the manifest keeps only the remote OAuth server and no hooks', () => {
   assert.equal(manifest.privacyPolicyUrl, 'https://my-architect.app/privacy.html');
   const full = JSON.parse(fs.readFileSync(path.join(SOURCE, '.claude-plugin/plugin.json'), 'utf8'));
   assert.equal(manifest.version, full.version);
-  assert.equal(manifest.icon, './.claude-plugin/icon.png', 'the directory listing takes its icon from this key');
-  assert.ok(fs.statSync(path.join(TARGET, manifest.icon)).isFile());
 });
 
 test('frontmatter is plain name/description lines', () => {
@@ -220,13 +218,18 @@ test('no text tells the agent to update or install a package, client or plugin',
   }
 });
 
-test('both editions carry the current My Architect mark', () => {
+test('the full edition carries the current mark, the directory edition the images of the live version', () => {
+  const sha = bytes => createHash('sha256').update(bytes).digest('hex');
   // sha256 of the public mark https://my-architect.app/icon-512.png; change it together with the mark.
-  const mark = '246258b1d1c51fda411b32df3fbe782663bfd485487c1b5d315ec73775e4f776';
-  for (const dir of [SOURCE, TARGET]) {
-    const icon = fs.readFileSync(path.join(dir, '.claude-plugin/icon.png'));
-    assert.equal(createHash('sha256').update(icon).digest('hex'), mark, dir);
-  }
+  assert.equal(sha(fs.readFileSync(path.join(SOURCE, '.claude-plugin/icon.png'))), '246258b1d1c51fda411b32df3fbe782663bfd485487c1b5d315ec73775e4f776');
+  // Every image of the version the directory serves (3.3.5, commit 50e7dcf). Change it only when a version with other
+  // images is live.
+  const LIVE_IMAGES = { '.claude-plugin/icon.png': 'f8c443f161227ad970fa2085b885e1cba5d2bc57543ddd8d28432a41a69e5bcf' };
+  const image = /\.(?:png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf)/i;
+  const built = Object.fromEntries([...edition].filter(([rel]) => image.test(rel)).map(([rel, bytes]) => [rel, sha(bytes)]));
+  assert.deepEqual(built, LIVE_IMAGES);
+  for (const [rel, bytes] of edition) if (!image.test(rel)) assert.doesNotMatch(bytes.toString('utf8'), image, `${rel} names an image file`);
+  assert.equal(JSON.parse(text('.claude-plugin/plugin.json')).icon, undefined, 'the live version has no icon key; it comes back together with a new mark');
 });
 
 test('the README gives three example requests and a private way to report a vulnerability', () => {

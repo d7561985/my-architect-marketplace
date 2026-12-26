@@ -4,6 +4,14 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.7] — 2026-12-26
+
+### Fixed
+- The directory edition carries the icon of the version the directory serves, byte for byte, and its manifest has no `icon` field, as in that version. The directory refused 3.4.6 because an update may not change images. The full edition keeps the current My Architect mark.
+
+### Added
+- A test that pins every image of the directory edition to the live version and keeps image file names out of its text.
+
 ## [3.4.6] — 2026-12-26
 
 ### Changed
