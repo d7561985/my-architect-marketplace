@@ -274,5 +274,17 @@
     "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
     "find": "а общее или личное правило в остальных проектах действовало как прежде.",
     "replace": "а общее правило в остальных проектах действовало как прежде."
+  },
+  {
+    "file": "skills/myarchitect/references/epic-flow.md",
+    "why": "policy 2.D and the security scan: the edition does not tell the agent to fetch a newer package; the person decides",
+    "find": "Клиент из npm-пакета старше 1.22.0 отклоняет `map` ещё до сервера: обнови пакет до последней версии и перезапусти процесс.",
+    "replace": "Локальный клиент старше 1.22.0 отклоняет `map` ещё до сервера: скажи об этом человеку и передавай эпик через удалённый MCP этого плагина."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 2.D and the security scan: the edition does not tell the agent to fetch a newer package; the person decides",
+    "find": "Обнови и перезапусти клиент, затем перечитай состояние;",
+    "replace": "Скажи человеку, что его локальный клиент старее нужного, и работай через удалённый MCP этого плагина, затем перечитай состояние;"
   }
 ]

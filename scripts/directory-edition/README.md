@@ -9,6 +9,15 @@ My Architect keeps a project's plan, requirements, issues and diagrams in one mo
 
 A plugin installed in your Claude account also appears in Claude Code when you sign in there with the same account. Run `/reload-plugins` or restart Claude Code to load it, then use `/mcp` to check that `my-architect` is connected.
 
+## Examples
+
+Ask in your own words, in any language. These requests work once the server is connected:
+
+- **"Create a My Architect project for this app and break the first release into epics and features."** Claude proposes the structure, creates the project and shows you the tree it saved.
+- **"What should I work on next in My Architect?"** Claude reads the shared queue and the project context, then names the next epic or task with its requirements and what blocks it.
+- **"The export loses the last row on large files. Record it so we don't lose it."** Claude checks that the issue is not recorded yet, adds it to the project and links it to the feature it belongs to.
+- **"Which requirements of the checkout feature are still open?"** Claude finds the feature in the product catalog and lists its requirements with their status.
+
 ## How it connects
 
 The MCP server is `https://my-architect.app/mcp`. You sign in once with your Google account and approve the app on a consent screen; the plugin stores no key and reads nothing from your environment. You can see and disconnect every connected app in My Architect under **Connect agents → Connected apps** in the account menu.
@@ -30,7 +39,7 @@ The plugin's MCP server works on your My Architect projects in both directions. 
 
 ## Privacy and support
 
-The plugin sends requests only to My Architect. Read the [privacy policy](https://my-architect.app/privacy.html) for how project data is handled. Documentation lives at [my-architect.app/docs](https://my-architect.app/docs/), and questions or problems go to [GitHub issues](https://github.com/d7561985/my-architect-marketplace/issues).
+The plugin sends requests only to My Architect. Read the [privacy policy](https://my-architect.app/privacy.html) for how project data is handled. Documentation lives at [my-architect.app/docs](https://my-architect.app/docs/), and questions or problems go to [GitHub issues](https://github.com/d7561985/my-architect-marketplace/issues). If you find a vulnerability, report it privately as [SECURITY.md](https://github.com/d7561985/my-architect-marketplace/blob/main/SECURITY.md) describes, not in a public issue.
 
 ## License
 
