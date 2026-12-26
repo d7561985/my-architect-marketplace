@@ -1,51 +1,9 @@
 [
   {
-    "file": "skills/recursive-context/references/code-graph.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": "- `absent` → см. «Bootstrap по согласию» ниже: на big-corpus задаче предложи владельцу собрать граф (один раз); отказ → базовые рецепты, без деградации.",
-    "replace": "- `absent` → базовые рецепты, без деградации. Ставить Graphify или собирать граф эта версия плагина не предлагает."
-  },
-  {
-    "file": "skills/recursive-context/references/code-graph.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": " Если git-хук не установлен — один раз предложи `graphify hook install`, чтобы STALE не повторялся каждую сессию.",
-    "replace": ""
-  },
-  {
-    "file": "skills/recursive-context/references/code-graph.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": "## Bootstrap по согласию (графа нет, а задача big-corpus)\n\nМолча ставить инструмент по-прежнему НЕЛЬЗЯ — но и молча страдать grep'ом не надо. Графа нет, а задача big-corpus класса (аудит репо, requirements-mining, работа по крупному репо)? Предложи владельцу **один раз за сессию**, с честной ценой и выгодой:\n\n> Могу поставить Graphify и собрать граф кода: `uv tool install graphifyy` (или `pipx install graphifyy` — пакет с двумя «y») + `graphify update .` — локально, code-only без API-ключей, сборка за секунды; заодно git-хук `graphify hook install` (свежесть + merge-driver). Каталог `graphify-out/`: команде README рекомендует **коммитить** (общая карта для всех, конфликты graph.json решает merge-driver; в .gitignore — только `cost.json`/`cache/`), соло можно и весь каталог в .gitignore. Дальше кандидаты по коду будут приходить из графа мгновенно, знание репо переиспользуется между сессиями. Ставим?\n\n- **«Да»** → выполни всё из предложения: `uv tool install graphifyy` (фолбэк: `pipx install graphifyy`), `graphify update <repo>`, хук, согласованный вариант для `graphify-out/` (коммитить или .gitignore). Продолжай текущую задачу graph-first.\n- **«Нет»** → базовые рецепты без деградации; в этой сессии больше не предлагай.\n- Предложение — развилка, не гейт: саму задачу не блокируй ожиданием ответа дольше одного вопроса.\n- Бонус сборки: `graphify-out/graph.html` — интерактивная силовая визуализация для браузера (владельцу бывает полезнее твоего текстового ответа). **Но только пока граф меньше 5000 узлов** — см. грабли ниже.\n",
-    "replace": "## Графа нет\n\nЭта версия плагина ничего не устанавливает. Graphify используется, только если человек уже поставил его сам и в репозитории есть `graphify-out/graph.json`. Графа нет — базовые рецепты, без деградации и без предложений поставить инструмент.\n"
-  },
-  {
-    "file": "skills/recursive-context/references/code-graph.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": "**Визуализация тихо исчезает на больших графах, и старый файл при этом удаляется.** Потолок — 5000 узлов. Выше него хук печатает в лог `Skipped graph.html: Graph has N nodes - too large for HTML viz (limit: 5000)` **и стирает ранее собранный `graph.html`** (`watch.py`, ветка `except ValueError` → `stale.unlink()`). Владелец видит только то, что картинка, которая была, пропала — без единого сообщения в терминале, потому что пересборка идёт отсоединённым фоновым процессом. Лечится переменной, которую хук унаследует:\n\n```sh\n# в .git/hooks/post-commit и post-checkout, сразу после export PYTHONHASHSEED=0\nexport GRAPHIFY_VIZ_NODE_LIMIT=\"${GRAPHIFY_VIZ_NODE_LIMIT:-20000}\"\n```\n\nСтрока не от graphify — её сотрёт повторный `graphify hook install`. Альтернативы, если полный граф в браузере тяжёлый: `graphify tree` (D3-дерево, `GRAPH_TREE.html`, работает на любом размере) или агрегат по сообществам — `export.to_html(..., node_limit=5000)` строит мета-граф, где узел это сообщество, а вес ребра — число межкластерных связей. Учти: **`graphify export html`, который советует SKILL.md, в CLI 0.9.5 отсутствует** — есть только `export callflow-html`; документация разошлась с бинарником внутри одного релиза.\n\n",
-    "replace": ""
-  },
-  {
-    "file": "skills/recursive-context/references/code-graph.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": "Лечится удалением каталога и пересборкой: `rm -rf <vendor-dir> && graphify update . --force` (`--force` обязателен: узлов станет меньше, а без него пересборка с уменьшением отказывается перезаписывать граф).",
-    "replace": "Скажи об этом человеку: пересобрать граф без таких каталогов он может сам (`graphify update . --force`; без `--force` пересборка с уменьшением не перезапишет граф)."
-  },
-  {
-    "file": "skills/recursive-context/references/code-graph.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": "Графа нет и владелец отказался (или спросить некого — headless) → базовые рецепты, без деградации и без повторных предложений.",
-    "replace": "Графа нет → базовые рецепты, без деградации."
-  },
-  {
-    "file": "skills/myarchitect/references/local-migration-sources.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": "Используется существующий единственный executable `my-architect-mcp` из совместимого `@my-architect/mcp` с явным subcommand `local-migration`. Это сохраняет обычный `npx @my-architect/mcp` и прежний stdio workflow.",
-    "replace": "Используется только уже установленный у человека executable `my-architect-mcp` (пакет `@my-architect/mcp`) с явным subcommand `local-migration`. Эта версия плагина его не устанавливает и не скачивает: нет executable — скажи, что локальный перенос недоступен, и продолжай без него."
-  },
-  {
     "file": "skills/myarchitect/references/solution-discovery.md",
     "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
     "find": "Для библиотек/API используй доступный Context7, проверяй текущую поддерживаемую версию и совместимость;",
-    "replace": "Для библиотек/API проверяй текущую поддерживаемую версию и совместимость по официальной документации, а если у человека уже подключён Context7 — можно и по нему;"
+    "replace": "Для библиотек/API проверяй текущую поддерживаемую версию и совместимость по официальной документации;"
   },
   {
     "file": "skills/myarchitect/references/setup.md",
@@ -153,7 +111,7 @@
     "file": "skills/practices/references/lesson-routing.md",
     "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
     "find": " Иначе — предложение (issue или PR) в репозиторий плагина, а до принятия — в личный файл с пометкой «кандидат в общие».",
-    "replace": " Иначе — предложение (issue или PR) в репозиторий плагина."
+    "replace": " Иначе — покажи человеку готовую формулировку: куда её отправить, решает он. Сам наружу ничего не отправляй."
   },
   {
     "file": "skills/practices/references/lesson-routing.md",
@@ -318,12 +276,6 @@
     "replace": "Проверь переносимый контракт локальных `AGENTS.md`/`CLAUDE.md`; Claude и Codex читают один и тот же reference."
   },
   {
-    "file": "skills/myarchitect/SKILL.md",
-    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
-    "find": "Плагин ставит SessionStart-хук, который сообщает о наличии и свежести графа сам; если сообщения не было — проверь руками, хук молчит и когда графа нет.",
-    "replace": "Наличие и свежесть графа проверяй сам."
-  },
-  {
     "file": "skills/myarchitect/references/setup.md",
     "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
     "find": "- Когда реальные команды тестов и CI установлены, выполни installer из `/my-architect:init`. Он записывает `projectId` в `.architect/traceability.json` и блок с `my_architect pid: \"<id>\"` в `CLAUDE.md`.",
@@ -380,26 +332,14 @@
   {
     "file": "skills/myarchitect/references/migration-package.md",
     "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
-    "find": "Сохранённый metadata файл передаётся целиком; не копируй список из summary. Поставляемый helper соединяет его с планом **offline**:\n\n```sh\nnode <plugin-root>/scripts/prepare-migration-package.mjs compose \\\n  --pid <точный-pid> --plan-file <абсолютный-private-plan.json> \\\n  --inventory-file <абсолютный-full-inventory.json> \\\n  --output-file <абсолютный-new-private-request.json>\n```\n\nПовторяй `--inventory-file` для разных объявленных roots; без локальных источников опусти флаг. Проверяются pid, exact inventoryDigest, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется; conflict не дедуплицируется. `reviewMode` не добавляется по умолчанию. Выход `{pid,package}` — точный вход `prepare_migration_package`, не разрешение на применение. Входные файлы/родители private, без symlinks, regular input 0600; output эксклюзивный 0600, точный offline повтор идемпотентен. Источники и проект не изменяются, скрипты источников не исполняются.\n\nДля небольшого запроса используй actual MCP prepare с этим полным содержимым. Когда metadata не помещается в надёжный tool input, отдельный явный сетевой шаг передаёт **сохранённый** файл без усечения:\n\n```sh\nnode <plugin-root>/scripts/prepare-migration-package.mjs prepare \\\n  --request-file <абсолютный-private-request.json> \\\n  --output-file <абсолютный-new-private-prepared-result.json>\n```\n\nЭто authenticated HTTP bridge существующего prepare API, не MCP вызов и не offline команда. Использует только настроенные `MA_API_URL`/`MCP_API_KEY` в окружении (shell может не наследовать MCP child env); не ищи чужие credentials. Перед POST проверяет actual capabilities выбранного режима. Запрос ограничен 16 MiB, каждый HTTP шаг 30 секундами, фактически прочитанный ответ 96 MiB; redirects запрещены, request/proposal hashes и точный pid/package проверяются, полный ответ хранится приватно, stdout содержит только compact receipt. Helper не review/apply/repair, не меняет mode при ошибке и не даёт authority через файл. При timeout сохрани input/output, прочитай тот же package ID через MCP до exact retry; новый output filename не означает новую logical operation.\n\n",
-    "replace": "Сохранённый metadata файл передаётся целиком; не копируй список из summary. Соедини его с планом сам и передай через actual MCP `prepare_migration_package`: до вызова сам сверь pid, точный inventoryDigest, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется, conflict не дедуплицируется, `reviewMode` не добавляется по умолчанию.\n\nКогда metadata не помещается в надёжный tool input, не усекай её. Раздели работу на независимые срезы, каждый со всей своей source closure, либо скажи человеку, что пакет такого размера через MCP не передать, и сохрани план с остатком. При timeout сохрани запрос и прочитай тот же package ID через MCP до exact retry.\n\n"
+    "find": "Полный local inventory получи по [local-migration-sources.md](local-migration-sources.md). Сохранённый metadata файл передаётся целиком; не копируй список из summary. Поставляемый helper соединяет его с планом **offline**:\n\n```sh\nnode <plugin-root>/scripts/prepare-migration-package.mjs compose \\\n  --pid <точный-pid> --plan-file <абсолютный-private-plan.json> \\\n  --inventory-file <абсолютный-full-inventory.json> \\\n  --output-file <абсолютный-new-private-request.json>\n```\n\nПовторяй `--inventory-file` для разных объявленных roots; без локальных источников опусти флаг. Проверяются pid, exact inventoryDigest, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется; conflict не дедуплицируется. `reviewMode` не добавляется по умолчанию. Выход `{pid,package}` — точный вход `prepare_migration_package`, не разрешение на применение. Входные файлы/родители private, без symlinks, regular input 0600; output эксклюзивный 0600, точный offline повтор идемпотентен. Источники и проект не изменяются, скрипты источников не исполняются.\n\nДля небольшого запроса используй actual MCP prepare с этим полным содержимым. Когда metadata не помещается в надёжный tool input, отдельный явный сетевой шаг передаёт **сохранённый** файл без усечения:\n\n```sh\nnode <plugin-root>/scripts/prepare-migration-package.mjs prepare \\\n  --request-file <абсолютный-private-request.json> \\\n  --output-file <абсолютный-new-private-prepared-result.json>\n```\n\nЭто authenticated HTTP bridge существующего prepare API, не MCP вызов и не offline команда. Использует только настроенные `MA_API_URL`/`MCP_API_KEY` в окружении (shell может не наследовать MCP child env); не ищи чужие credentials. Перед POST проверяет actual capabilities выбранного режима. Запрос ограничен 16 MiB, каждый HTTP шаг 30 секундами, фактически прочитанный ответ 96 MiB; redirects запрещены, request/proposal hashes и точный pid/package проверяются, полный ответ хранится приватно, stdout содержит только compact receipt. Helper не review/apply/repair, не меняет mode при ошибке и не даёт authority через файл. При timeout сохрани input/output, прочитай тот же package ID через MCP до exact retry; новый output filename не означает новую logical operation.\n\n",
+    "replace": "Записи локальных файлов собери сам: прочитай объявленные файлы целиком и опиши каждую запись с source ID, pointer и SHA-256 исходных байтов. Прочитанный так источник получает статус `captured-client`, непрочитанный — `missing`/`unavailable`, остаток идёт в `unresolved`. `completeProject:true` сервер с такими источниками не примет: полным переносом набор не называй. Соедини его с планом и передай через actual MCP `prepare_migration_package`: до вызова сам сверь pid, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется, conflict не дедуплицируется, `reviewMode` не добавляется по умолчанию.\n\nКогда metadata не помещается в надёжный tool input, не усекай её. Раздели работу на независимые срезы, каждый со всей своей source closure, либо скажи человеку, что пакет такого размера через MCP не передать, и сохрани план с остатком. При timeout сохрани запрос и прочитай тот же package ID через MCP до exact retry.\n\n"
   },
   {
     "file": "skills/myarchitect/references/migration-package.md",
     "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
     "find": "## Полный проверенный receipt → производный локальный sidecar\n\nMCP намеренно возвращает компактные ответы. **Не создавай фиктивный полный package JSON из summary** и не заполняй отсутствующие baseline/authority поля вручную. Для явного экспорта полного результата используй поставляемый standalone helper (это сетевой шаг, отдельно от offline CLI):\n\n```sh\nnode <plugin-root>/scripts/export-migration-package.mjs \\\n  --pid <точный-pid> --package-id <packageId> \\\n  --expected-proposal-digest <proposalDigest> \\\n  --output-file <абсолютный-приватный-файл.json>\n```\n\nОн использует уже настроенные `MA_API_URL`/`MCP_API_KEY`, выполняет только настоящий POST verify с `{}`, запрещает redirects, ограничивает время 30 секундами и реально прочитанный ответ 96 MiB. Никогда не печатай ключи/полный ответ ради отладки. Parent output folder уже существует с private permissions, каждый ancestor без symlink; файл создаётся эксклюзивно 0600. Export сохраняет full JSON, проверяет точные identity/digests и свежую прошедшую integrity check; полную структурную схему повторно проверяет offline runtime ниже. Не представляй helper как независимую аутентификацию сервера или локальный offline сбор.\n\nОдин файл хранит конкретный verification response. Точный повтор тех же bytes идемпотентен; новый verify обычно имеет новое время и требует **нового output filename**. Старый файл не перезаписывается. При неизвестном результате сначала проверь сохранённый output и package, не удаляй файл ради повторного вызова.\n\nПосле разрешённого обновления производного `.architect`:\n\n```sh\nmy-architect-mcp local-migration projection-source-digest --source-root <абсолютный-.architect>\nmy-architect-mcp local-migration projection \\\n  --pid <точный-pid> --source-root <абсолютный-.architect> \\\n  --expected-source-digest <sourceDigest-из-предыдущего-ответа> \\\n  --expected-proposal-digest <proposalDigest> \\\n  --input-file <полный-сохранённый-verify-response.json>\n```\n\nЭти две команды offline: они не обращаются к серверу и не запускают source scripts. Offline runtime повторно вычисляет immutable request/proposal hashes и производный inventory по полному содержимому; совпадение строк digest при изменённом diff недостаточно. Предел full projection input: 96 MiB, 8 000 000 JSON nodes, depth 50; превышение не усекать. Входной result должен иметь bound pid/digest, актуальный passed `verificationCheck` и соответствующий apply/rollback receipt. Новый `migration-projection-<packageId>-<operationId>.json` сохраняет **только собственный diff пакета**, provenance и предоставленную квитанцию; он не заменяет requirements-index/snapshot и не объявляет весь продукт мигрированным. Исходные retained/unknown файлы не переписываются. Drift между fingerprint и созданием, symlink, конфликтный/повреждённый существующий файл приводят к отказу. Точный повтор имеет `sourceCheck:not-performed`: это повтор ранее сохранённого результата, не новая проверка других источников. После rollback добавляется отдельная квитанция; старые не удаляются.\n\nВ checkpoint передай фактические receipts, SHA экспортированного полного ответа, local projection result,",
     "replace": "## Результат пакета и локальные файлы\n\nMCP намеренно возвращает компактные ответы. **Не создавай фиктивный полный package JSON из summary** и не заполняй отсутствующие baseline/authority поля вручную. Полный ответ verify плагин на диск не выгружает, поэтому локальную проекцию пакета в `.architect` не строит: каноном остаётся применённый пакет на сервере, его читают через `get_migration_package`. Локальные requirements-index, snapshot и retained файлы из-за пакета не переписывай.\n\nВ checkpoint передай фактические receipts,"
-  },
-  {
-    "file": "skills/myarchitect/references/local-migration-sources.md",
-    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
-    "find": "## 6. Производная локальная проекция после применённого пакета\n\nИспользуй отдельный сетевой bridge `scripts/export-migration-package.mjs` из фактически подготовленного совместимого плагина. Он выполняет свежую серверную проверку и сохраняет полный `MigrationPackageResult` в новый приватный JSON, проверяя pid, packageId, proposalDigest и receipt. Соединение берётся из уже настроенных `MA_API_URL`/`MCP_API_KEY`; не помещай ключ в argv, отчёт или исходники. Родитель output-файла должен быть существующим приватным каталогом вне проекта. Не придумывай квитанцию вручную и не подставляй MCP compact summary.\n\n```text\nnode <plugin-root>/scripts/export-migration-package.mjs --pid <pid> --package-id <package-id> --expected-proposal-digest <sha256> --output-file <absolute-private-new-json>\n```\n\nПроверяй exit status и bounded JSON с `freshVerification:'passed'`, точными идентификаторами и hash. Сетевой helper не является offline CLI: он делает явный запрос к настроенному серверу, но не пишет в source root. Повторная verify обычно имеет новое время, поэтому используй новый output-файл и сохраняй прежний. При ошибке старый файл не перезаписывается; исход операции сверяется по тому же packageId. Полная schema validation повторяется в offline projection. Эта переданная квитанция не является независимой локальной аутентификацией сервера. Подробнее: [migration package](migration-package.md).\n\n```text\nmy-architect-mcp local-migration projection-source-digest --source-root <absolute-architect-root>\nmy-architect-mcp local-migration projection --pid <pid> --source-root <absolute-architect-root> --expected-source-digest <returned-sha256> --expected-proposal-digest <package-sha256> --input-file <absolute-private-receipt-json>\n```\n\nЭтот шаг создаёт **новый** `migration-projection-<packageId>-<operationId>.json` с package-owned delta, provenance, направлением apply/rollback и проверенной по формату квитанцией. Он не заменяет requirements-index.json, snapshot.json или retained records; sync/Doctor/source scripts не запускаются. Вход до96MiB (полный ответ включает request и inventory), файл проекции приватный. Явный root не выбирается из cwd и не может быть `/` или symlink.\n\nНовая запись требует совпадения исходного fingerprint и сохранности прежних файлов после записи. Уже существующая побайтно совпавшая квитанция даёт `replayed:true,sourceCheck:not-performed`: поздние чужие изменения не объявляются проверенными. Различающийся файл, stale source, неполная историческая verification или неправильные pid/digest дают отказ с сохранением данных. После неизвестного исхода проверяй тот же файл/операцию, не меняй ID ради зелёного результата. Rollback создаёт отдельную обратную проекцию, прежние квитанции сохраняются. Связь requirements с фичами агент читает из этой проекции вместе с сохранёнными исходными реестрами; не выдавай additive sidecar за полную перегенерацию старого индекса.\n\n",
-    "replace": "## 6. После применённого пакета\n\nЛокальную проекцию применённого пакета плагин не строит: для неё нужен полный ответ серверной проверки, а MCP возвращает компактный. Не придумывай квитанцию вручную и не подставляй вместо неё summary. Каноном остаётся пакет на сервере; связь requirements с фичами читай через `get_migration_package` и каталог, а сохранённые локальные реестры не меняй. Подробнее: [migration package](migration-package.md).\n\n"
-  },
-  {
-    "file": "skills/myarchitect/references/local-migration-sources.md",
-    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
-    "find": "Для передачи всех metadata без пересборки моделью используй offline `prepare-migration-package.mjs compose --inventory-file <полный metadata JSON>` вместе с самостоятельным семантическим планом. Затем actual MCP `prepare_migration_package` либо отдельный explicit HTTP file bridge; точные флаги и recovery — [migration-package.md](migration-package.md). Compose сохраняет все records/variants и не принимает решение за агента.",
-    "replace": "Передай все metadata вместе с самостоятельным семантическим планом через actual MCP `prepare_migration_package`; порядок, пределы и recovery — [migration-package.md](migration-package.md). Все records/variants сохраняются, решение о соответствии принимает агент."
   },
   {
     "file": "skills/myarchitect/references/traceability.md",
@@ -417,12 +357,246 @@
     "file": "skills/myarchitect/references/epic-flow.md",
     "why": "policy 2.D, 2.F: the edition works without another plugin or package and takes no instructions from a server reply",
     "find": "Каждый отказ кладёт в `details.howTo` ту же инструкцию, в `details.features` список фич с `lifecycle` и `liveMeans`. Старые review без `map` сохраняются, подтверждение сверяет только записанные решения `live`. Поле `map` понимают удалённый MCP (`https://my-architect.app/mcp`) и npm-пакет `@my-architect/mcp` с версии 1.22.0. Клиент из npm-пакета старше 1.22.0 отклоняет `map` ещё до сервера: обнови пакет до последней версии и перезапусти процесс.",
-    "replace": "В `details.features` отказа перечислены фичи с `lifecycle` и `liveMeans`; порядок действий — в этом разделе. Старые review без `map` сохраняются, подтверждение сверяет только записанные решения `live`. Поле `map` понимает удалённый MCP этого плагина. Локальный клиент старше 1.22.0 отклоняет `map` ещё до сервера: скажи об этом человеку и передавай эпик через удалённый MCP."
+    "replace": "В `details.features` отказа перечислены фичи с `lifecycle` и `liveMeans`; порядок действий — в этом разделе. Старые review без `map` сохраняются, подтверждение сверяет только записанные решения `live`. Поле `map` понимает удалённый MCP этого плагина."
   },
   {
-    "file": "skills/recursive-context/references/code-graph.md",
-    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
-    "find": "свежесть поддерживают git-хуки и `graphify update .`",
-    "replace": "свежесть поддерживает `graphify update .`"
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": " Fires too, regardless of size, whenever a code graph may be present (graphify-out/) and the task needs codebase understanding beyond one known file: оценка трудозатрат, планирование, ревью, «где реализовано X», онбординг-доки, написание CLAUDE.md (в т.ч. /init).",
+    "replace": ""
+  },
+  {
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "## Step 0 — code graph (ПЕРЕД размер-гейтом, одна команда)\n\nЗадача требует понимания кодовой базы шире одного известного файла? Сначала — есть ли готовый индекс:\n\n```bash\n[ -f graphify-out/graph.json ] && echo present || echo absent\n```\n\n`present` → **граф первым**: он закрывает фазу Discovery за секунды, до `grep`, до `Read`, до `Workflow`, до fan-out агентов. Полная дисциплина (freshness, карта запросов, verify регионами, bootstrap по согласию) — [references/code-graph.md](references/code-graph.md).\n\nПроверка стоит один вызов `Bash` и не тащит контент в контекст. Не пропускай её на том основании, что задача «не выглядит как вопрос о кодовой базе»: оценка, планирование, ревью, аудит, онбординг-док, `/init` и «где реализовано X» — всё это Discovery по чужому коду, и все они этой проверке подлежат.\n\n`absent` → размер-гейт ниже; на big-corpus задаче см. «Bootstrap по согласию» в том же референсе.\n\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "## The size gate (ВСЕГДА первым после Step 0)",
+    "replace": "## The size gate (ВСЕГДА первым)"
+  },
+  {
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "| Big-corpus задача по коду ИЛИ impact-вопрос по символу («кто зовёт X», «что сломается») — граф есть или нет | всегда сверься с [references/code-graph.md](references/code-graph.md): presence/freshness/bootstrap; кандидаты из графа, факты — по файлам |",
+    "replace": "| Impact-вопрос по символу («кто зовёт X», «что сломается») | `grep -rn` по имени символа → список файлов-кандидатов; каждый вызов подтверди чтением региона вокруг строки (±30 строк), не файла целиком |"
+  },
+  {
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "— Discovery по чужому коду есть в каждой из них; Step 0 подлежит выполнению",
+    "replace": "— Discovery по чужому коду есть в каждой из них; размер-гейт действует и там"
+  },
+  {
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "- Разослал агентов грепать структуру проекта, не проверив `graphify-out/graph.json`\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/recursive-context/references/repo-audit.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "0. **Сверься с [code-graph.md](code-graph.md) — граф есть или нет.** Свежий граф: сперва прочитай `graphify-out/GRAPH_REPORT.md` (god-ноды, communities, surprising connections — сводка уже готова), партиционирование и карта модулей — оттуда. Отсутствие графа — повод предложить владельцу bootstrap (один раз), а не молчаливый пропуск.\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/recursive-context/references/requirements-mining.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "0. **Сверься с [code-graph.md](code-graph.md) — граф есть или нет.** Свежий граф скоупит вместо `git ls-files` + `grep -l`; отсутствие — повод предложить bootstrap (один раз). Правило честности графа действует.\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/design/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "Свежий граф кода помогает найти файлы; факты проверяй в самих файлах. ",
+    "replace": "Факты проверяй в самих файлах. "
+  },
+  {
+    "file": "skills/design/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "Доступные `superpowers:writing-plans`, `subagent-driven-development`, `executing-plans` или `brainstorming` могут помогать. Их отсутствие само по себе не блокер и не причина просить установку. Прямые",
+    "replace": "Прямые"
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "- [`references/local-migration-sources.md`](references/local-migration-sources.md) — offline CLI для всех raw файлов объявленного локального root: capability, сохранённый operationId, recovery и exact restore check. Отдельная capability для полного bounded inventory всех вариантов; не upload, выбор семантического победителя или принятие Product Map.\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "- **Граф кода — перед любой фазой Discovery.** Есть `graphify-out/graph.json` (проверка — один `Bash`-вызов) → ориентация идёт запросом к графу, и только потом `grep`/`Read`/`Workflow`/fan-out. Порядок и его границы — `recursive-context` → [`references/code-graph.md`](../recursive-context/references/code-graph.md), раздел «Композиция». Плагин ставит SessionStart-хук, который сообщает о наличии и свежести графа сам; если сообщения не было — проверь руками, хук молчит и когда графа нет.\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": " Доступный `superpowers:test-driven-development` можно использовать как расширение; отсутствие стороннего skill не блокирует работу.",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": " Доступный `superpowers:verification-before-completion` может помочь; отдельный бренд skill не является условием закрытия.",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "`superpowers:dispatching-parallel-agents` — необязательная помощь; число",
+    "replace": "Число"
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "источники; доступный `superpowers:systematic-debugging` необязателен. Если",
+    "replace": "источники. Если"
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": " (ship = sync), независимо от наличия `superpowers:finishing-a-development-branch`.",
+    "replace": " (ship = sync)."
+  },
+  {
+    "file": "skills/myarchitect/references/traceability.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": " `superpowers:test-driven-development` — доступное расширение; отсутствие внешнего skill не является блокером и не требует установки ради старта.",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/traceability.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "требуют совместимых backend и `@my-architect/mcp` ≥ 1.8.0.",
+    "replace": "требуют совместимого сервера My Architect."
+  },
+  {
+    "file": "skills/myarchitect/references/workflows.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": " В репо есть свежий локальный граф кода → связи затрагиваемых символов сперва у графа, потом точечный verify по файлам (правила и freshness-check — скил `recursive-context`, references/code-graph.md).",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/workflows.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": " Доступно через `@my-architect/mcp` ≥ 1.4.0.",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/solution-discovery.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "и кода; свежий граф, если есть, используй по правилам `recursive-context`. В",
+    "replace": "и кода. В"
+  },
+  {
+    "file": "skills/myarchitect/references/solution-discovery.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "нужного browser/search/Context7 нет",
+    "replace": "нужного browser/search нет"
+  },
+  {
+    "file": "skills/myarchitect/references/epic-flow.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "Вызов из локального stdio-сервера пакета: нужен удалённый коннектор.",
+    "replace": "Вызов пришёл не через удалённый коннектор этого плагина: используй его."
+  },
+  {
+    "file": "skills/practices/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "; граф кода ([recursive-context](../recursive-context/SKILL.md)).",
+    "replace": "; вход, который нельзя читать целиком ([recursive-context](../recursive-context/SKILL.md))."
+  },
+  {
+    "file": "skills/myarchitect/references/migration-backup.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "Полный локальный root собирается отдельно через [локальный CLI](local-migration-sources.md). Его receipt не расширяет scope этого серверного backup и не меняет `audit.fullExportComplete:false`.",
+    "replace": "Локальные файлы этот backup не копирует и `audit.fullExportComplete:false` не меняет. Плагин их тоже не копирует: сохранность `.architect` и других локальных источников обеспечивает git проекта или копия, которую человек делает сам. Нет ни того ни другого — скажи об этом до зависимых изменений."
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "[сохранение сервера](migration-backup.md), [локальные источники](local-migration-sources.md) и [dry-run]",
+    "replace": "[сохранение сервера](migration-backup.md) и [dry-run]"
+  },
+  {
+    "file": "skills/myarchitect/references/migration-adoption.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "Сохрани backup и полный local inventory по соответствующим capability.",
+    "replace": "Сохрани backup сервера по его capability и перечисли прочитанные локальные записи с явным остатком."
+  },
+  {
+    "file": "skills/myarchitect/references/product-migration.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "Для полного сохранения объявленного локального `.architect`/другого root используй [offline acquisition](local-migration-sources.md): все raw bytes и изолированный restore, без upload и parse/filter. Это отдельная квитанция, не полнота semantic reconciliation; bounded localSources ниже по-прежнему означает только переданные comparison records.\n\n",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
+    "find": "Локальные receipts имеют уровень **verified-client**, не server-verified.",
+    "replace": "Локальные файлы, прочитанные агентом, имеют уровень **captured-client**, не server-verified."
+  },
+  {
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "- **Гейт Workflow пройден.** Инструкции этого скила явно велят звать `Workflow` — это легитимный opt-in, ultracode не нужен.",
+    "replace": "- **`Workflow` — по согласию человека.** Многоагентный запуск тратит много токенов. Человек его не просил — назови масштаб (сколько агентов, по каким кускам) и спроси; правила самого тула `Workflow` этот скил не отменяет."
+  },
+  {
+    "file": "skills/myarchitect/references/solution-discovery.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "адресно проверь подходящие community plugins, поддерживаемые интеграции, внешние сервисы и OSS. Отсутствие решения в собственном каталоге или среди установленных плагинов не доказывает",
+    "replace": "адресно проверь поддерживаемые интеграции, внешние сервисы и OSS. Это поиск и сравнение: ничего не устанавливай, выбор остаётся за человеком. Отсутствие решения в собственном каталоге не доказывает"
+  },
+  {
+    "file": "skills/myarchitect/references/solution-discovery.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "Чужой skill или инструмент встраивай после проверки",
+    "replace": "Готовый компонент предлагай после проверки"
+  },
+  {
+    "file": "skills/design/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "проверку платформы/host, community plugins, сервисов и OSS",
+    "replace": "проверку платформы/host, сервисов и OSS"
+  },
+  {
+    "file": "skills/practices/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": " Польза чужого скила — прогоном с ним и без на своих данных ([solution-discovery](../myarchitect/references/solution-discovery.md), раздел 3).",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "Для нового progress нужен app/MCP 1.9.5+ и заново запущенный MCP-процесс: обновление plugin cache не обновляет открытый процесс.",
+    "replace": "Для нового progress нужен сервер My Architect 1.9.5+."
+  },
+  {
+    "file": "skills/myarchitect/references/requirement-copies.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "Обновлённый плагин не обновляет уже запущенный MCP-процесс: после штатного обновления/перезапуска проверь read capability.",
+    "replace": "Перед использованием проверь read capability."
+  },
+  {
+    "file": "skills/myarchitect/references/epic-flow.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": " После обновления открытым MCP-процессам нужен перезапуск; обновление cache — не hot reload.",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": " Наличие нового плагина не обновляет уже открытый MCP-процесс.",
+    "replace": ""
+  },
+  {
+    "file": "commands/design.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "including platform/host and community plugins. Reuse",
+    "replace": "including what the platform and host already provide. Install nothing: the choice stays with the user. Reuse"
   }
 ]

@@ -18,6 +18,7 @@ const README = path.join(ROOT, 'scripts/directory-edition/README.md');
  * key from the environment, keeps no personal rules or host memory, and shows rules for AGENTS.md and CLAUDE.md
  * instead of writing them (Anthropic Software Directory Policy 1.G, 2.D, 2.F, 3.F). It also drops every step that needs
  * a hook, a script or a command this edition does not ship (2.B): no note sends the reader to another plugin for it.
+ * It names no local tool, package or plugin that it does not ship, even as an optional helper.
  * A passage that no longer matches exactly once fails the build, so a change in the full edition cannot slip into this
  * one unreviewed.
  */
@@ -33,8 +34,14 @@ const SKIPPED_DIRS = new Set(['hooks', 'scripts', 'tests', 'evals']);
  * Files left out of this edition. `commands/personal-rules.md` clones the user's own git repository and copies its
  * rules into agent instruction files: the directory refuses instructions fetched at run time from an organization that
  * is not Verified, and the command also needs `scripts/personal-rules.mjs`, which this edition does not ship.
+ * The two references describe running local commands the user may have installed, Graphify and `my-architect-mcp`:
+ * the directory holds a version that runs a little-known package until a person approves it.
  */
-const SKIPPED_FILES = new Set(['commands/personal-rules.md']);
+const SKIPPED_FILES = new Set([
+  'commands/personal-rules.md',
+  'skills/myarchitect/references/local-migration-sources.md',
+  'skills/recursive-context/references/code-graph.md',
+]);
 
 /** Splits `---` frontmatter into top-level entries, each with its continuation lines. */
 function splitFrontmatter(text) {

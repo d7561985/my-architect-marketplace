@@ -34,7 +34,7 @@ The plugin's MCP server works on your My Architect projects in both directions. 
 
 - **Sends:** requests only to the My Architect MCP server, `https://my-architect.app/mcp`, after you sign in.
 - **Reads:** project files that Claude already works with when you ask it to, such as `AGENTS.md`, `CLAUDE.md` and the `.architect` folder of your repository.
-- **Runs:** nothing on its own. The plugin installs and downloads nothing and reads no key from your environment. If tools such as Graphify, Context7 or the `my-architect-mcp` command are already installed or connected on your machine, the skills can use them; without them the skills still work.
+- **Runs:** nothing on its own. The plugin installs and downloads nothing and reads no key from your environment. It needs no other tool, package or plugin on your machine.
 - **Changes:** your projects in My Architect, through the write tools described above. It does not edit Claude's instruction files or memory: when a rule belongs in `AGENTS.md` or `CLAUDE.md`, Claude shows you the text and you add it.
 
 ## Privacy and support
