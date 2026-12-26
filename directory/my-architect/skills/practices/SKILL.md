@@ -9,7 +9,7 @@ description: Use when sizing, planning or reporting work, asking the owner for a
 
 **Приоритет:** прямые слова владельца в текущем разговоре → правила проекта (`CLAUDE.md` / `AGENTS.md`) → личные правила пользователя → правила шагов этого плагина (myarchitect, design) → эти практики. Практика не отменяет более узкое правило: при расхождении следуй более узкому, а если расхождение мешает работе — назови его владельцу одной строкой ([маршрут](references/lesson-routing.md), шаг 3).
 
-Уже есть в плагине и здесь не повторяется: уровень и охват новой настройки ([design](../design/SKILL.md), раздел 1); готовое до плана и проверка внешнего решения ([solution-discovery](../myarchitect/references/solution-discovery.md)); когда спрашивать, а когда решать самому ([рубрика myarchitect](../myarchitect/SKILL.md#decision-rubric)); тест на требование и мутация ([traceability](../myarchitect/references/traceability.md)); один канон результата ([user-artifacts](../myarchitect/references/user-artifacts.md)); граф кода ([recursive-context](../recursive-context/SKILL.md)).
+Уже есть в плагине и здесь не повторяется: уровень и охват новой настройки ([design](../design/SKILL.md), раздел 1); готовое до плана и проверка внешнего решения ([solution-discovery](../myarchitect/references/solution-discovery.md)); когда спрашивать, а когда решать самому ([рубрика myarchitect](../myarchitect/SKILL.md#decision-rubric)); тест на требование и мутация ([traceability](../myarchitect/references/traceability.md)); один канон результата ([user-artifacts](../myarchitect/references/user-artifacts.md)); вход, который нельзя читать целиком ([recursive-context](../recursive-context/SKILL.md)).
 
 ## 1. Размер и темп
 

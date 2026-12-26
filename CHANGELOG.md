@@ -4,6 +4,17 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.6] — 2026-12-26
+
+### Changed
+- The directory edition names no tool, package or plugin from outside it, even as an optional helper: Graphify, the `my-architect-mcp` command, Context7 and the superpowers skills are gone from its text. The attribution of the `design` skill stays.
+- `recursive-context` in the directory edition starts with the size check and finds the callers of a symbol with `grep`. The code graph reference is not shipped there.
+- Project migration in the directory edition no longer makes an offline copy of a local folder. The agent reads the local files itself, marks them `captured-client` and lists what it did not read. Backup of the server project is unchanged.
+- The full edition keeps all of this; only its version number changes.
+
+### Added
+- A test for the directory edition: the text may not name an outside tool, package or plugin.
+
 ## [3.4.5] — 2026-12-26
 
 ### Changed

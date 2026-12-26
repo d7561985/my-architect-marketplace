@@ -21,7 +21,7 @@ description: Use when designing a new feature, component or behavior change in a
 
 По [product-catalog.md](../myarchitect/references/product-catalog.md), [product-evolution.md](../myarchitect/references/product-evolution.md) и [scoped-context.md](../myarchitect/references/scoped-context.md): глобальный поиск → new/change/fix/technical → точная затронутая фича/работа → весь обязательный current/base/proposed/global/inherited контекст на свежем snapshot. Сохрани вложенный путь, aliases и stable IDs. Техническая работа не требует искусственной продуктовой фичи. Unknown и недоступные источники остаются явными.
 
-Свежий граф кода помогает найти файлы; факты проверяй в самих файлах. `recursive-context` используй для действительно oversized-входа, а не по названию эпика. Не повторяй полный аудит при наличии свежего применимого контекста.
+Факты проверяй в самих файлах. `recursive-context` используй для действительно oversized-входа, а не по названию эпика. Не повторяй полный аудит при наличии свежего применимого контекста.
 
 До выбора подхода и плана пройди [solution-discovery.md](../myarchitect/references/solution-discovery.md): из исхода и требований выведи решающие критерии, проверь готовое решение целиком или по частям и сравни подходящие build/adopt/extend/fork/buy пути. Внутренний product discovery не заменяет проверку платформы/host, community plugins, сервисов и OSS. Применимое прежнее решение используй повторно; новая сессия или известный малый фикс не требуют нового обзора рынка.
 
@@ -56,4 +56,4 @@ description: Use when designing a new feature, component or behavior change in a
 
 ## Внешние skills
 
-Доступные `superpowers:writing-plans`, `subagent-driven-development`, `executing-plans` или `brainstorming` могут помогать. Их отсутствие само по себе не блокер и не причина просить установку. Прямые поручения пользователя и явные правила проекта, включая TDD/CI/проверку, сохраняются; внешняя процедура не добавляет повторный апрув уже разрешённой routine работы.
+Прямые поручения пользователя и явные правила проекта, включая TDD/CI/проверку, сохраняются; внешняя процедура не добавляет повторный апрув уже разрешённой routine работы.
