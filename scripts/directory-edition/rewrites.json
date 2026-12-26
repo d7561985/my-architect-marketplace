@@ -111,7 +111,7 @@
     "file": "skills/practices/references/lesson-routing.md",
     "why": "policy 1.G, 2.F: no personal rules from a repository and no host memory in the edition",
     "find": " Иначе — предложение (issue или PR) в репозиторий плагина, а до принятия — в личный файл с пометкой «кандидат в общие».",
-    "replace": " Иначе — предложение (issue или PR) в репозиторий плагина."
+    "replace": " Иначе — покажи человеку готовую формулировку: куда её отправить, решает он. Сам наружу ничего не отправляй."
   },
   {
     "file": "skills/practices/references/lesson-routing.md",
@@ -538,5 +538,65 @@
     "why": "automatic refusal of 3.4.5 (2026-12-26): the edition names no local tool, package or plugin that it does not ship",
     "find": "Локальные receipts имеют уровень **verified-client**, не server-verified.",
     "replace": "Локальные файлы, прочитанные агентом, имеют уровень **captured-client**, не server-verified."
+  },
+  {
+    "file": "skills/recursive-context/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "- **Гейт Workflow пройден.** Инструкции этого скила явно велят звать `Workflow` — это легитимный opt-in, ultracode не нужен.",
+    "replace": "- **`Workflow` — по согласию человека.** Многоагентный запуск тратит много токенов. Человек его не просил — назови масштаб (сколько агентов, по каким кускам) и спроси; правила самого тула `Workflow` этот скил не отменяет."
+  },
+  {
+    "file": "skills/myarchitect/references/solution-discovery.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "адресно проверь подходящие community plugins, поддерживаемые интеграции, внешние сервисы и OSS. Отсутствие решения в собственном каталоге или среди установленных плагинов не доказывает",
+    "replace": "адресно проверь поддерживаемые интеграции, внешние сервисы и OSS. Это поиск и сравнение: ничего не устанавливай, выбор остаётся за человеком. Отсутствие решения в собственном каталоге не доказывает"
+  },
+  {
+    "file": "skills/myarchitect/references/solution-discovery.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "Чужой skill или инструмент встраивай после проверки",
+    "replace": "Готовый компонент предлагай после проверки"
+  },
+  {
+    "file": "skills/design/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "проверку платформы/host, community plugins, сервисов и OSS",
+    "replace": "проверку платформы/host, сервисов и OSS"
+  },
+  {
+    "file": "skills/practices/SKILL.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": " Польза чужого скила — прогоном с ним и без на своих данных ([solution-discovery](../myarchitect/references/solution-discovery.md), раздел 3).",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "Для нового progress нужен app/MCP 1.9.5+ и заново запущенный MCP-процесс: обновление plugin cache не обновляет открытый процесс.",
+    "replace": "Для нового progress нужен сервер My Architect 1.9.5+."
+  },
+  {
+    "file": "skills/myarchitect/references/requirement-copies.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "Обновлённый плагин не обновляет уже запущенный MCP-процесс: после штатного обновления/перезапуска проверь read capability.",
+    "replace": "Перед использованием проверь read capability."
+  },
+  {
+    "file": "skills/myarchitect/references/epic-flow.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": " После обновления открытым MCP-процессам нужен перезапуск; обновление cache — не hot reload.",
+    "replace": ""
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": " Наличие нового плагина не обновляет уже открытый MCP-процесс.",
+    "replace": ""
+  },
+  {
+    "file": "commands/design.md",
+    "why": "automatic refusal of 3.4.5 (2026-12-26): the edition brings in no other plugin, sends nothing outside My Architect and waives no confirmation of the host",
+    "find": "including platform/host and community plugins. Reuse",
+    "replace": "including what the platform and host already provide. Install nothing: the choice stays with the user. Reuse"
   }
 ]

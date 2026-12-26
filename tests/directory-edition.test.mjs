@@ -124,6 +124,22 @@ test('the text names no tool, package or plugin from outside this edition', () =
   }
 });
 
+// Three more readings of the same refusal: bringing in someone else's plugin, sending something outside My Architect,
+// and declaring a confirmation of the host already given.
+const NEEDS_APPROVAL = [
+  /community plugins?|чуж\p{L}* (?:skill|скил|плагин)/iu,
+  /\((?:issue|PR)[^)]*\) в репозитори|(?:open|file|create) (?:an? )?(?:issue|pull request|PR) (?:in|on|against)/iu,
+  /гейт \p{L}+ пройден|легитимный opt-in|ultracode/iu,
+  /plugin cache|hot reload|MCP-процесс\p{L}* нужен|запущенный MCP-процесс|открытый MCP-процесс/iu,
+];
+
+test('the text brings in no other plugin, sends nothing outside My Architect and waives no confirmation', () => {
+  for (const sample of ['проверь подходящие community plugins', 'Чужой skill или инструмент встраивай', 'предложение (issue или PR) в репозиторий плагина', '**Гейт Workflow пройден.**', 'ultracode не нужен', 'обновление plugin cache не обновляет открытый процесс']) {
+    assert.ok(NEEDS_APPROVAL.some(p => p.test(sample)), `the check must catch: ${sample}`);
+  }
+  for (const rel of markdown) for (const pattern of NEEDS_APPROVAL) assert.doesNotMatch(text(rel), pattern, rel);
+});
+
 test('the README explains the directory edition and connects without a key', () => {
   const readme = text('README.md');
   assert.ok(readme.split(/\s+/).filter(Boolean).length >= 40);

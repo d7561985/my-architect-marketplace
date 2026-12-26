@@ -39,7 +39,7 @@ prepare_migration_package({pid, package:{
 
 ### Старые текстовые ссылки каталога → проверяемые записи
 
-Если `catalog.sources` содержит человеческую ссылку вместо exact recordKey, сначала прочитай её фактический исходник и объявленный inventory целиком. Вызови `get_migration_package_capabilities({pid,protocolVersion:3})`: нужны `schemaVersion:3`, `sourceBindings:'record-keys'` и прежние guards automation/holds. v1/v2 не менялись; unsupported/404/неизвестная v3 не разрешают пробный prepare, удаление поля или обход через raw catalog write. Наличие нового плагина не обновляет уже открытый MCP-процесс.
+Если `catalog.sources` содержит человеческую ссылку вместо exact recordKey, сначала прочитай её фактический исходник и объявленный inventory целиком. Вызови `get_migration_package_capabilities({pid,protocolVersion:3})`: нужны `schemaVersion:3`, `sourceBindings:'record-keys'` и прежние guards automation/holds. v1/v2 не менялись; unsupported/404/неизвестная v3 не разрешают пробный prepare, удаление поля или обход через raw catalog write.
 
 В optional immutable `sourceBindings:[{source,recordKeys,reason}]` поле `source` — **точный исходный текст** ссылки, `recordKeys` — непустой список точных `records[].key`, `reason` — проверенное основание соответствия. Исходный `catalog.sources` сохраняется: не заменяй текст фиктивным URI и не переписывай исторический источник. В bindings нет default, старый request без поля сохраняет прежний digest/replay. Нельзя переопределять существующий exact recordKey, повторять source или ключи, придумывать отсутствующую запись. Новое намеренное изменение bindings меняет immutable request; неизвестный исход требует чтения того же package ID и exact retry, а не нового package ID.
 
