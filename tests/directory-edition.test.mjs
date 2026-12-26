@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { ALLOWED_EXTENSIONS, ALLOWED_FRONTMATTER, REWRITES, SOURCE, TARGET, buildEdition, staleFiles } from '../scripts/build-directory-edition.mjs';
 
 const edition = buildEdition();
@@ -131,4 +132,43 @@ test('every directory rewrite replaces its passage and says why', () => {
   }
   assert.match(text('README.md'), /## What it runs, reads and sends/);
   assert.match(text('README.md'), /installs and downloads nothing/);
+});
+
+// The security scan refused 3.3.1, 3.3.2 and 3.3.3 for "Loads code or instructions from outside the plugin". Advice to
+// an agent to fetch a newer package is the same act in prose, so the edition states the version limit and leaves the
+// update to the person. JavaScript \b does not see Cyrillic letters, hence the explicit letter boundaries.
+const UPDATE_ADVICE = [
+  /(?<!\p{L})(?:обнови|обновите|обновить|установи|установите|поставь|поставьте|скачай|скачайте)(?!\p{L})[^.;|\n]{0,40}(?<!\p{L})(?:пакет|клиент|плагин|сервер|верси)/iu,
+  /до последней версии/iu,
+  /\b(?:update|upgrade|install|download)\s+(?:the\s+|your\s+)?(?:\S+\s+)?(?:package|client|plugin|server)\b/i,
+  /@latest\b/,
+];
+
+test('no text tells the agent to update or install a package, client or plugin', () => {
+  for (const sample of ['обнови пакет до последней версии и перезапусти процесс', 'Обнови и перезапусти клиент, затем перечитай', 'upgrade the npm package', 'npx @my-architect/mcp@latest']) {
+    assert.ok(UPDATE_ADVICE.some(p => p.test(sample)), `the check must catch: ${sample}`);
+  }
+  for (const rel of markdown.filter(r => r !== 'README.md')) {
+    for (const pattern of UPDATE_ADVICE) assert.doesNotMatch(text(rel), pattern, rel);
+  }
+});
+
+test('both editions carry the current My Architect mark', () => {
+  // sha256 of the public mark https://my-architect.app/icon-512.png; change it together with the mark.
+  const mark = '246258b1d1c51fda411b32df3fbe782663bfd485487c1b5d315ec73775e4f776';
+  for (const dir of [SOURCE, TARGET]) {
+    const icon = fs.readFileSync(path.join(dir, '.claude-plugin/icon.png'));
+    assert.equal(createHash('sha256').update(icon).digest('hex'), mark, dir);
+  }
+});
+
+test('the README gives three example requests and a private way to report a vulnerability', () => {
+  const readme = text('README.md');
+  const examples = /## Examples\n([\s\S]*?)\n## /.exec(readme)?.[1] ?? '';
+  assert.ok((examples.match(/^- \*\*"/gm) ?? []).length >= 3, 'policy 3.E asks for at least three working examples');
+  assert.match(readme, /report (?:it|a vulnerability) privately/i);
+  assert.match(readme, /SECURITY\.md/);
+  const policy = fs.readFileSync(new URL('../SECURITY.md', import.meta.url), 'utf8');
+  assert.match(policy, /[\w.]+@[\w.]+\.\w+/);
+  assert.match(policy, /do not open a public issue/i);
 });

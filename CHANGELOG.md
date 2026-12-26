@@ -4,6 +4,18 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.4.4] — 2026-12-26
+
+### Added
+- `SECURITY.md`: how to report a vulnerability privately. The README of the directory edition links to it (policy 3.B).
+- The README of the directory edition has four example requests (policy 3.E asks for at least three).
+- `docs/directory-publishing.md`: the requirements of the Anthropic directory, the steps to publish a new version there and the history of refusals. `CLAUDE.md` points to it.
+- Tests for what the directory refuses or asks for: no advice to an agent to update or install a package, client or plugin; example requests and a private vulnerability channel in the README; one current icon in both editions.
+
+### Changed
+- The directory edition no longer tells the agent to update an old MCP client. It names the version limit, tells the person and works through the plugin's remote server. The full edition keeps its wording.
+- Both editions carry the current My Architect mark, the same as on my-architect.app.
+
 ## [3.4.3] — 2026-12-07
 
 ### Changed
