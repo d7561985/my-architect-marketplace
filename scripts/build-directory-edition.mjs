@@ -14,6 +14,11 @@ export const SOURCE = path.join(ROOT, 'plugins/my-architect');
 export const TARGET = path.join(ROOT, 'directory/my-architect');
 const README = path.join(ROOT, 'scripts/directory-edition/README.md');
 /**
+ * The icon of the version the directory serves, byte for byte. An update whose images differ from the live version is
+ * refused ("Images or fonts that can't be checked"), so a new mark reaches this edition only through an appeal.
+ */
+const LIVE_ICON = path.join(ROOT, 'scripts/directory-edition/icon.png');
+/**
  * Passages of the full edition that this edition replaces, as exact text: it installs and downloads nothing, reads no
  * key from the environment, keeps no personal rules or host memory, and shows rules for AGENTS.md and CLAUDE.md
  * instead of writing them (Anthropic Software Directory Policy 1.G, 2.D, 2.F, 3.F). It also drops every step that needs
@@ -129,8 +134,10 @@ export function buildEdition() {
     else if (rel === '.claude-plugin/plugin.json') {
       const manifest = JSON.parse(source.toString('utf8'));
       delete manifest.hooks;
+      delete manifest.icon; // the live version has no such field, and text that points to an image makes it a finding
       files.set(rel, Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
-    } else files.set(rel, source);
+    } else if (rel === '.claude-plugin/icon.png') files.set(rel, fs.readFileSync(LIVE_ICON));
+    else files.set(rel, source);
   }
   files.set('README.md', fs.readFileSync(README));
   files.set('LICENSE', fs.readFileSync(path.join(ROOT, 'LICENSE')));
