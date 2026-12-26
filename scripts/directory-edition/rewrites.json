@@ -42,40 +42,10 @@
     "replace": "Используется только уже установленный у человека executable `my-architect-mcp` (пакет `@my-architect/mcp`) с явным subcommand `local-migration`. Эта версия плагина его не устанавливает и не скачивает: нет executable — скажи, что локальный перенос недоступен, и продолжай без него."
   },
   {
-    "file": "skills/myarchitect/references/local-migration-sources.md",
-    "why": "checklist: no credential read from the user environment",
-    "find": "Соединение берётся из уже настроенных `MA_API_URL`/`MCP_API_KEY`; не помещай ключ в argv, отчёт или исходники.",
-    "replace": "Этот bridge есть только в полной версии плагина; версия для каталога ключей из окружения не читает."
-  },
-  {
-    "file": "skills/myarchitect/references/migration-package.md",
-    "why": "checklist: no credential read from the user environment",
-    "find": "Использует только настроенные `MA_API_URL`/`MCP_API_KEY` в окружении (shell может не наследовать MCP child env); не ищи чужие credentials.",
-    "replace": "Этот helper есть только в полной версии плагина; версия для каталога ключей из окружения не читает."
-  },
-  {
-    "file": "skills/myarchitect/references/migration-package.md",
-    "why": "checklist: no credential read from the user environment",
-    "find": "Он использует уже настроенные `MA_API_URL`/`MCP_API_KEY`, выполняет",
-    "replace": "Он (только в полной версии плагина) выполняет"
-  },
-  {
-    "file": "skills/myarchitect/references/migration-package.md",
-    "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
-    "find": "После разрешённого обновления производного `.architect`:",
-    "replace": "После разрешённого обновления производного `.architect`, если у человека уже установлен `my-architect-mcp` (эта версия плагина его не ставит):"
-  },
-  {
     "file": "skills/myarchitect/references/solution-discovery.md",
     "why": "policy 2.D, 3.F and the security scan: the edition installs and downloads nothing",
     "find": "Для библиотек/API используй доступный Context7, проверяй текущую поддерживаемую версию и совместимость;",
     "replace": "Для библиотек/API проверяй текущую поддерживаемую версию и совместимость по официальной документации, а если у человека уже подключён Context7 — можно и по нему;"
-  },
-  {
-    "file": "skills/myarchitect/references/setup.md",
-    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
-    "find": "Он записывает `projectId` в `.architect/traceability.json` и блок с `my_architect pid: \"<id>\"` в `CLAUDE.md`.",
-    "replace": "Он записывает `projectId` в `.architect/traceability.json`; строку `my_architect pid: \"<id>\"` для `CLAUDE.md` покажи человеку, вставляет её он сам."
   },
   {
     "file": "skills/myarchitect/references/setup.md",
@@ -88,12 +58,6 @@
     "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
     "find": "При последующей установке приведи строку привязки к одному блоку installer без изменения ID и пользовательских инструкций.",
     "replace": "При последующей установке покажи, как свести строку привязки в один блок, без изменения ID и пользовательских инструкций."
-  },
-  {
-    "file": "commands/init.md",
-    "why": "checklist: no credential read from the user environment",
-    "find": "Supply `MA_API_URL` from the actual connection configuration and `MCP_API_KEY`, if required, through the shell environment. MCP server child-process environment is not automatically available to shell commands. Never put tokens in config, command history examples, snapshots, or CI files. If an authenticated HTTP connection is unavailable, export",
-    "replace": "This edition reads no key from the environment, so export"
   },
   {
     "file": "commands/init.md",
@@ -276,15 +240,189 @@
     "replace": "а общее правило в остальных проектах действовало как прежде."
   },
   {
-    "file": "skills/myarchitect/references/epic-flow.md",
-    "why": "policy 2.D and the security scan: the edition does not tell the agent to fetch a newer package; the person decides",
-    "find": "Клиент из npm-пакета старше 1.22.0 отклоняет `map` ещё до сервера: обнови пакет до последней версии и перезапусти процесс.",
-    "replace": "Локальный клиент старше 1.22.0 отклоняет `map` ещё до сервера: скажи об этом человеку и передавай эпик через удалённый MCP этого плагина."
-  },
-  {
     "file": "skills/myarchitect/references/work-visibility.md",
     "why": "policy 2.D and the security scan: the edition does not tell the agent to fetch a newer package; the person decides",
     "find": "Обнови и перезапусти клиент, затем перечитай состояние;",
     "replace": "Скажи человеку, что его локальный клиент старее нужного, и работай через удалённый MCP этого плагина, затем перечитай состояние;"
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "**before** a general project GET or installer.",
+    "replace": "**before** a general project GET."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Read existing indexes/sync scripts, test runners and CI configuration before invoking the installer. Identify the actual permanent test suite, test paths and active CI workflow; step 2 then persists the binding with those verified values. If test/CI facts require clarification, save only the confirmed ID in `CLAUDE.md` as described in the setup reference, and ask before dependent configuration writes.",
+    "replace": "Read existing indexes, sync commands, test runners and CI configuration. Identify the actual permanent test suite, test paths and active CI workflow. Show the user the confirmed ID line for `CLAUDE.md` as described in the setup reference, and ask before a configuration change that depends on unclear test or CI facts."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "2. **Install the missing local tooling.** Run the bundled installer from the project root with the values verified above:\n\n   ```bash\n   node \"${CLAUDE_PLUGIN_ROOT}/scripts/init-traceability.mjs\" \\\n     --project-id '<resolved-pid>' \\\n     --test-command '<actual-project-test-command>' \\\n     --test-path '<permanent-test-directory-or-file>' \\\n     --ci-file '<actual-ci-workflow-file>'\n   ```\n\n   Resolve the installed plugin directory if `CLAUDE_PLUGIN_ROOT` is not available to the command shell. Quote arguments using shell-safe quoting. Repeat `--test-path` and `--ci-file` for multiple paths. `--index-path` selects a verified index location; migration of a legacy schema must preserve every previous requirement ID before adopting the runtime's schema. The installer preserves existing config/runtime/CLAUDE content and rejects a different project ID. On an existing installation, inspect and edit the concrete config/runtime only where repair is needed; rerunning the installer does not upgrade customized files.\n",
+    "replace": "2. **Find the project's traceability gate.** The plugin ships no gate of its own. Look for one the repository already has: `.architect/traceability.json` with its runtime, or the project's own requirement sync and coverage commands. Use the commands configured there, keep every previous requirement ID of an existing index, and edit the concrete config or runtime only where repair is needed. When the repository has no gate, say so, treat steps 3–6 as what such a gate has to do, and list it as missing in the report. Create one only when the user asks for it, as ordinary project code with its own tests.\n"
+  },
+  {
+    "file": "commands/init.md",
+    "why": "checklist: no credential read from the user environment",
+    "find": "Use the configured sync command. HTTP mode reads the complete project requirements and issues collections; it performs GETs only. Supply `MA_API_URL` from the actual connection configuration and `MCP_API_KEY`, if required, through the shell environment. MCP server child-process environment is not automatically available to shell commands. Never put tokens in config, command history examples, snapshots, or CI files. If an authenticated HTTP connection is unavailable, export",
+    "replace": "The plugin reads no key from the environment, so export"
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "The installed gate executes `testCommand` and then checks annotations; invoking",
+    "replace": "A `.architect/traceability.mjs` gate executes `testCommand` and then checks annotations; invoking"
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "The health check recognizes a direct command or a literal/folded YAML block whose only noncomment content is that command. For complex or unsupported CI wiring, simplify to a dedicated step or report the verification gap; don't silence the hook by changing its configured command to a no-op.",
+    "replace": "For complex or unsupported CI wiring, simplify to a dedicated step or report the verification gap."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Temporarily remove/disable the CI gate and run the plugin's `hooks/architect-health.sh`; it must report a CI gap and `/my-architect:init`. Restore the workflow and confirm silence when healthy. ",
+    "replace": ""
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "The plugin's own executable acceptance suite is `node --test plugins/my-architect/tests/traceability.test.mjs` from its marketplace checkout; it also checks that non-Architect projects stay silent. ",
+    "replace": ""
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Local contract (`.architect/traceability.json`):",
+    "replace": "Local contract, when the repository has `.architect/traceability.json`:"
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "The installed runtime requires Node.js 18+ and no packages. Health runs locally, without network, test execution, source mutation, or automatic repair.",
+    "replace": "The `.architect/traceability.mjs` runtime requires Node.js 18+ and no packages."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Persist `.architect/agent-workflow.json` with the real authority source and reviewed instruction hashes. The installer does not acknowledge this semantic review on your behalf. Codex uses the same skill/check as Claude even when SessionStart hooks are unavailable.",
+    "replace": "Report the result of the review to the user. Codex follows the same skill as Claude."
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Проверь переносимый контракт локальных `AGENTS.md`/`CLAUDE.md` и `.architect/agent-workflow.json`; Claude hooks лишь помогают, Codex читает тот же reference напрямую.",
+    "replace": "Проверь переносимый контракт локальных `AGENTS.md`/`CLAUDE.md`; Claude и Codex читают один и тот же reference."
+  },
+  {
+    "file": "skills/myarchitect/SKILL.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Плагин ставит SessionStart-хук, который сообщает о наличии и свежести графа сам; если сообщения не было — проверь руками, хук молчит и когда графа нет.",
+    "replace": "Наличие и свежесть графа проверяй сам."
+  },
+  {
+    "file": "skills/myarchitect/references/setup.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "- Когда реальные команды тестов и CI установлены, выполни installer из `/my-architect:init`. Он записывает `projectId` в `.architect/traceability.json` и блок с `my_architect pid: \"<id>\"` в `CLAUDE.md`.",
+    "replace": "- Когда реальные команды тестов и CI установлены, покажи человеку строку `my_architect pid: \"<id>\"` для `CLAUDE.md`; вставляет её он сам. Если в репозитории уже есть `.architect/traceability.json`, сверь его `projectId`."
+  },
+  {
+    "file": "skills/myarchitect/references/setup.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Существующий installer не переключает projectId и не перезаписывает пользовательский runtime/config.",
+    "replace": "Не переключай `projectId` и не перезаписывай runtime/config проекта."
+  },
+  {
+    "file": "skills/myarchitect/references/setup.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "проверь `.architect/agent-workflow.json`, адресно сверь действующие owner instructions и старые generated правила в `AGENTS.md`/`CLAUDE.md`, сохрани source/hash receipt после сверки. Это общий путь Claude/Codex независимо от поддержки hooks. Не принимай недостающий receipt за новое разрешение на запись и не запускай общий аудит на каждом resume.",
+    "replace": "адресно сверь действующие owner instructions и старые generated правила в `AGENTS.md`/`CLAUDE.md` и назови результат в ответе. Это общий путь Claude и Codex. Сверка не даёт нового разрешения на запись; общий аудит на каждом resume не нужен."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "SessionStart-хук — напоминание, не единственная доставка инструкции: если host не исполняет hooks, выполни тот же read-only check из установленного плагина:\n\n```sh\nnode \"<resolved-plugin-directory>/scripts/workflow-contract.mjs\" check\n```\n\nПроектный `.architect/agent-workflow.json` хранит `contractVersion:1`, точный `projectId`, `authoritySource`, дату и hashes проверенных `AGENTS.md`/`CLAUDE.md`. Это квитанция адресного пересмотра локальных инструкций, не доказательство прав, свежего сервера, завершённой миграции или истинности текста. Нет квитанции/иная версия/изменился hash → проверь только применимую дельту, не повторяй весь аудит проекта. Ошибка или future schema сохраняются для разбора; не перезаписывай их ради тишины хука.\n\nДоговор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока. Договор версии 3 так же добавил блок «Working practices and lessons» (шаг 3): квитанция версии 1 или 2 даёт одно напоминание, отсутствие любого из двух маркеров — своё. Договор версии 4 делает канон правил проекта `AGENTS.md` (шаг 3): `CLAUDE.md`, подключающий его строкой `@AGENTS.md`, несёт его блоки; `check` сообщает, если `CLAUDE.md` его не подключает, если `AGENTS.md` исключён из git или больше 32 КиБ.\n\n",
+    "replace": "Сверку ниже агент делает сам.\n\nОна смотрит, есть ли в локальных инструкциях блоки «Owner decisions» и «Working practices and lessons» (шаг 3), подключает ли `CLAUDE.md` канон правил `AGENTS.md` строкой `@AGENTS.md`, не исключён ли `AGENTS.md` из git и не больше ли он 32 КиБ. Если в репозитории уже есть `.architect/agent-workflow.json`, это квитанция прежней сверки, а не доказательство прав, свежего сервера, завершённой миграции или истинности текста: прочитай её и проверь только применимую дельту. Плагин такую квитанцию не создаёт и не меняет.\n\n"
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": ". Workflow review: .architect/agent-workflow.json».",
+    "replace": "»."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "достаточно этого файла плюс общего receipt; второй host",
+    "replace": "достаточно этого файла; второй host"
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "4. После смысловой сверки и reread сохрани квитанцию с настоящим источником разрешения (`authoritySource`), не выдуманной ссылкой:\n\n```sh\nnode \"<resolved-plugin-directory>/scripts/workflow-contract.mjs\" record --project-id '<verified pid>' --authority-source '<accepted owner instruction or canonical decision reference>'\n```\n\nКоманда не меняет инструкции сама, не проверяет человеческое согласие и не пишет на сервер. Не запускай `record` ради зелёного check до обзора. При read-only запросе только сообщи несовпадение; исправление инструкций и квитанция ждут разрешённой работы. В следующих сессиях current receipt экономит повторное чтение, но не отменяет свежую сверку task/claim/capability и более поздние прямые указания.\n\n",
+    "replace": "4. После смысловой сверки назови в ответе, что проверено, чего не хватает и на какое поручение ты опираешься; ссылку на поручение не выдумывай. При read-only запросе только сообщи несовпадение: исправление инструкций ждёт разрешённой работы. В следующих сессиях сверяй только изменившееся; свежую сверку task/claim/capability и более поздние прямые указания это не отменяет.\n\n"
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": " Offline compose сохраняет эти поля после объединения полных inventory, сетевой prepare helper тоже требует actual v3, даже для account mode или пустого `sourceBindings:[]`.",
+    "replace": " Actual v3 нужна даже для account mode или пустого `sourceBindings:[]`."
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "helper не придумывает её.",
+    "replace": "недостающее не придумывай."
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Сохранённый metadata файл передаётся целиком; не копируй список из summary. Поставляемый helper соединяет его с планом **offline**:\n\n```sh\nnode <plugin-root>/scripts/prepare-migration-package.mjs compose \\\n  --pid <точный-pid> --plan-file <абсолютный-private-plan.json> \\\n  --inventory-file <абсолютный-full-inventory.json> \\\n  --output-file <абсолютный-new-private-request.json>\n```\n\nПовторяй `--inventory-file` для разных объявленных roots; без локальных источников опусти флаг. Проверяются pid, exact inventoryDigest, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется; conflict не дедуплицируется. `reviewMode` не добавляется по умолчанию. Выход `{pid,package}` — точный вход `prepare_migration_package`, не разрешение на применение. Входные файлы/родители private, без symlinks, regular input 0600; output эксклюзивный 0600, точный offline повтор идемпотентен. Источники и проект не изменяются, скрипты источников не исполняются.\n\nДля небольшого запроса используй actual MCP prepare с этим полным содержимым. Когда metadata не помещается в надёжный tool input, отдельный явный сетевой шаг передаёт **сохранённый** файл без усечения:\n\n```sh\nnode <plugin-root>/scripts/prepare-migration-package.mjs prepare \\\n  --request-file <абсолютный-private-request.json> \\\n  --output-file <абсолютный-new-private-prepared-result.json>\n```\n\nЭто authenticated HTTP bridge существующего prepare API, не MCP вызов и не offline команда. Использует только настроенные `MA_API_URL`/`MCP_API_KEY` в окружении (shell может не наследовать MCP child env); не ищи чужие credentials. Перед POST проверяет actual capabilities выбранного режима. Запрос ограничен 16 MiB, каждый HTTP шаг 30 секундами, фактически прочитанный ответ 96 MiB; redirects запрещены, request/proposal hashes и точный pid/package проверяются, полный ответ хранится приватно, stdout содержит только compact receipt. Helper не review/apply/repair, не меняет mode при ошибке и не даёт authority через файл. При timeout сохрани input/output, прочитай тот же package ID через MCP до exact retry; новый output filename не означает новую logical operation.\n\n",
+    "replace": "Сохранённый metadata файл передаётся целиком; не копируй список из summary. Соедини его с планом сам и передай через actual MCP `prepare_migration_package`: до вызова сам сверь pid, точный inventoryDigest, counts, уникальные identities, sourceRefs/residual и пределы. Каждая physical variant сохраняется, conflict не дедуплицируется, `reviewMode` не добавляется по умолчанию.\n\nКогда metadata не помещается в надёжный tool input, не усекай её. Раздели работу на независимые срезы, каждый со всей своей source closure, либо скажи человеку, что пакет такого размера через MCP не передать, и сохрани план с остатком. При timeout сохрани запрос и прочитай тот же package ID через MCP до exact retry.\n\n"
+  },
+  {
+    "file": "skills/myarchitect/references/migration-package.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "## Полный проверенный receipt → производный локальный sidecar\n\nMCP намеренно возвращает компактные ответы. **Не создавай фиктивный полный package JSON из summary** и не заполняй отсутствующие baseline/authority поля вручную. Для явного экспорта полного результата используй поставляемый standalone helper (это сетевой шаг, отдельно от offline CLI):\n\n```sh\nnode <plugin-root>/scripts/export-migration-package.mjs \\\n  --pid <точный-pid> --package-id <packageId> \\\n  --expected-proposal-digest <proposalDigest> \\\n  --output-file <абсолютный-приватный-файл.json>\n```\n\nОн использует уже настроенные `MA_API_URL`/`MCP_API_KEY`, выполняет только настоящий POST verify с `{}`, запрещает redirects, ограничивает время 30 секундами и реально прочитанный ответ 96 MiB. Никогда не печатай ключи/полный ответ ради отладки. Parent output folder уже существует с private permissions, каждый ancestor без symlink; файл создаётся эксклюзивно 0600. Export сохраняет full JSON, проверяет точные identity/digests и свежую прошедшую integrity check; полную структурную схему повторно проверяет offline runtime ниже. Не представляй helper как независимую аутентификацию сервера или локальный offline сбор.\n\nОдин файл хранит конкретный verification response. Точный повтор тех же bytes идемпотентен; новый verify обычно имеет новое время и требует **нового output filename**. Старый файл не перезаписывается. При неизвестном результате сначала проверь сохранённый output и package, не удаляй файл ради повторного вызова.\n\nПосле разрешённого обновления производного `.architect`:\n\n```sh\nmy-architect-mcp local-migration projection-source-digest --source-root <абсолютный-.architect>\nmy-architect-mcp local-migration projection \\\n  --pid <точный-pid> --source-root <абсолютный-.architect> \\\n  --expected-source-digest <sourceDigest-из-предыдущего-ответа> \\\n  --expected-proposal-digest <proposalDigest> \\\n  --input-file <полный-сохранённый-verify-response.json>\n```\n\nЭти две команды offline: они не обращаются к серверу и не запускают source scripts. Offline runtime повторно вычисляет immutable request/proposal hashes и производный inventory по полному содержимому; совпадение строк digest при изменённом diff недостаточно. Предел full projection input: 96 MiB, 8 000 000 JSON nodes, depth 50; превышение не усекать. Входной result должен иметь bound pid/digest, актуальный passed `verificationCheck` и соответствующий apply/rollback receipt. Новый `migration-projection-<packageId>-<operationId>.json` сохраняет **только собственный diff пакета**, provenance и предоставленную квитанцию; он не заменяет requirements-index/snapshot и не объявляет весь продукт мигрированным. Исходные retained/unknown файлы не переписываются. Drift между fingerprint и созданием, symlink, конфликтный/повреждённый существующий файл приводят к отказу. Точный повтор имеет `sourceCheck:not-performed`: это повтор ранее сохранённого результата, не новая проверка других источников. После rollback добавляется отдельная квитанция; старые не удаляются.\n\nВ checkpoint передай фактические receipts, SHA экспортированного полного ответа, local projection result,",
+    "replace": "## Результат пакета и локальные файлы\n\nMCP намеренно возвращает компактные ответы. **Не создавай фиктивный полный package JSON из summary** и не заполняй отсутствующие baseline/authority поля вручную. Полный ответ verify плагин на диск не выгружает, поэтому локальную проекцию пакета в `.architect` не строит: каноном остаётся применённый пакет на сервере, его читают через `get_migration_package`. Локальные requirements-index, snapshot и retained файлы из-за пакета не переписывай.\n\nВ checkpoint передай фактические receipts,"
+  },
+  {
+    "file": "skills/myarchitect/references/local-migration-sources.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "## 6. Производная локальная проекция после применённого пакета\n\nИспользуй отдельный сетевой bridge `scripts/export-migration-package.mjs` из фактически подготовленного совместимого плагина. Он выполняет свежую серверную проверку и сохраняет полный `MigrationPackageResult` в новый приватный JSON, проверяя pid, packageId, proposalDigest и receipt. Соединение берётся из уже настроенных `MA_API_URL`/`MCP_API_KEY`; не помещай ключ в argv, отчёт или исходники. Родитель output-файла должен быть существующим приватным каталогом вне проекта. Не придумывай квитанцию вручную и не подставляй MCP compact summary.\n\n```text\nnode <plugin-root>/scripts/export-migration-package.mjs --pid <pid> --package-id <package-id> --expected-proposal-digest <sha256> --output-file <absolute-private-new-json>\n```\n\nПроверяй exit status и bounded JSON с `freshVerification:'passed'`, точными идентификаторами и hash. Сетевой helper не является offline CLI: он делает явный запрос к настроенному серверу, но не пишет в source root. Повторная verify обычно имеет новое время, поэтому используй новый output-файл и сохраняй прежний. При ошибке старый файл не перезаписывается; исход операции сверяется по тому же packageId. Полная schema validation повторяется в offline projection. Эта переданная квитанция не является независимой локальной аутентификацией сервера. Подробнее: [migration package](migration-package.md).\n\n```text\nmy-architect-mcp local-migration projection-source-digest --source-root <absolute-architect-root>\nmy-architect-mcp local-migration projection --pid <pid> --source-root <absolute-architect-root> --expected-source-digest <returned-sha256> --expected-proposal-digest <package-sha256> --input-file <absolute-private-receipt-json>\n```\n\nЭтот шаг создаёт **новый** `migration-projection-<packageId>-<operationId>.json` с package-owned delta, provenance, направлением apply/rollback и проверенной по формату квитанцией. Он не заменяет requirements-index.json, snapshot.json или retained records; sync/Doctor/source scripts не запускаются. Вход до96MiB (полный ответ включает request и inventory), файл проекции приватный. Явный root не выбирается из cwd и не может быть `/` или symlink.\n\nНовая запись требует совпадения исходного fingerprint и сохранности прежних файлов после записи. Уже существующая побайтно совпавшая квитанция даёт `replayed:true,sourceCheck:not-performed`: поздние чужие изменения не объявляются проверенными. Различающийся файл, stale source, неполная историческая verification или неправильные pid/digest дают отказ с сохранением данных. После неизвестного исхода проверяй тот же файл/операцию, не меняй ID ради зелёного результата. Rollback создаёт отдельную обратную проекцию, прежние квитанции сохраняются. Связь requirements с фичами агент читает из этой проекции вместе с сохранёнными исходными реестрами; не выдавай additive sidecar за полную перегенерацию старого индекса.\n\n",
+    "replace": "## 6. После применённого пакета\n\nЛокальную проекцию применённого пакета плагин не строит: для неё нужен полный ответ серверной проверки, а MCP возвращает компактный. Не придумывай квитанцию вручную и не подставляй вместо неё summary. Каноном остаётся пакет на сервере; связь requirements с фичами читай через `get_migration_package` и каталог, а сохранённые локальные реестры не меняй. Подробнее: [migration package](migration-package.md).\n\n"
+  },
+  {
+    "file": "skills/myarchitect/references/local-migration-sources.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "Для передачи всех metadata без пересборки моделью используй offline `prepare-migration-package.mjs compose --inventory-file <полный metadata JSON>` вместе с самостоятельным семантическим планом. Затем actual MCP `prepare_migration_package` либо отдельный explicit HTTP file bridge; точные флаги и recovery — [migration-package.md](migration-package.md). Compose сохраняет все records/variants и не принимает решение за агента.",
+    "replace": "Передай все metadata вместе с самостоятельным семантическим планом через actual MCP `prepare_migration_package`; порядок, пределы и recovery — [migration-package.md](migration-package.md). Все records/variants сохраняются, решение о соответствии принимает агент."
+  },
+  {
+    "file": "skills/myarchitect/references/traceability.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "- **Health сообщает факт, не чинит.** `architect-health` молчит вне проектов Архитектора и при отсутствии гэпов. Сообщённый гэп ведёт к `/my-architect:init`. Отсутствие сообщения не заменяет Trace: CI и чувствительность тестов проверяются по фактической конфигурации и прогонам.",
+    "replace": "- **Гэп называют, а не замалчивают.** Нет индекса, покрытия или гейта в CI — скажи об этом и предложи `/my-architect:init`. CI и чувствительность тестов проверяются по фактической конфигурации и прогонам."
+  },
+  {
+    "file": "skills/myarchitect/references/migration-adoption.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": " → offline compose (если нужен) → actual prepare",
+    "replace": " → actual prepare"
+  },
+  {
+    "file": "skills/myarchitect/references/epic-flow.md",
+    "why": "policy 2.D, 2.F: the edition works without another plugin or package and takes no instructions from a server reply",
+    "find": "Каждый отказ кладёт в `details.howTo` ту же инструкцию, в `details.features` список фич с `lifecycle` и `liveMeans`. Старые review без `map` сохраняются, подтверждение сверяет только записанные решения `live`. Поле `map` понимают удалённый MCP (`https://my-architect.app/mcp`) и npm-пакет `@my-architect/mcp` с версии 1.22.0. Клиент из npm-пакета старше 1.22.0 отклоняет `map` ещё до сервера: обнови пакет до последней версии и перезапусти процесс.",
+    "replace": "В `details.features` отказа перечислены фичи с `lifecycle` и `liveMeans`; порядок действий — в этом разделе. Старые review без `map` сохраняются, подтверждение сверяет только записанные решения `live`. Поле `map` понимает удалённый MCP этого плагина. Локальный клиент старше 1.22.0 отклоняет `map` ещё до сервера: скажи об этом человеку и передавай эпик через удалённый MCP."
+  },
+  {
+    "file": "skills/recursive-context/references/code-graph.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "свежесть поддерживают git-хуки и `graphify update .`",
+    "replace": "свежесть поддерживает `graphify update .`"
   }
 ]

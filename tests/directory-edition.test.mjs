@@ -66,17 +66,51 @@ test('restrictions removed from frontmatter come back as instructions', () => {
     if (/^disallowedTools:/m.test(source)) assert.match(text(rel), /> \*\*Never call:\*\* `/, rel);
     if (/^skills:/m.test(source)) assert.match(text(rel), /> \*\*Skills\.\*\* Before you start, load and follow: `myarchitect`/, rel);
   }
-  for (const rel of markdown.filter(r => /scripts\/[\w-]+\.mjs/.test(text(r)))) {
-    assert.match(text(rel), /This edition has no helper scripts/, rel);
+});
+
+// On 2026-12-13 a directory reviewer asked to remove a line that said the plugin installs a SessionStart hook: this
+// edition ships none. 3.4.4 went out with the line, because only the English spelling was looked for. The names come
+// from the full plugin's folders, so a new hook, script or command is covered without touching this list.
+const listed = dir => fs.readdirSync(path.join(SOURCE, dir));
+const NOT_SHIPPED = [...listed('hooks'), ...listed('scripts')].filter(name => name !== 'traceability.mjs');
+const ABSENT = [
+  /hook|(?<!\p{L})хук/iu,
+  /CLAUDE_PLUGIN_ROOT|<plugin-root>|<resolved-plugin-directory>/,
+  /(?<![\w-])scripts\/[\w-]+\.mjs/,
+  /(?<!\.architect\/)traceability\.mjs/,
+  /\binstaller\b/i,
+  ...NOT_SHIPPED.map(name => new RegExp(name.replace(/\.\w+$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])', 'i')),
+];
+const OTHER_PLUGIN = /full (?:edition|version|plugin)|(?<!\p{L})полн\p{L}* (?:верси\p{L}* плагина|редакци)|marketplace|directory edition/iu;
+const withoutUrls = body => body.replace(/https?:\/\/[^\s)`]+/g, '');
+
+test('the text does not mention hooks, scripts or commands this edition does not ship', () => {
+  assert.ok(NOT_SHIPPED.length >= 7, NOT_SHIPPED.join(', '));
+  for (const sample of ['Плагин ставит SessionStart-хук, который сообщает о графе', 'the plugin\'s `hooks/architect-health.sh`', 'node "${CLAUDE_PLUGIN_ROOT}/scripts/init-traceability.mjs"', '`architect-health` молчит', 'Run the bundled installer']) {
+    assert.ok(ABSENT.some(p => p.test(sample)), `the check must catch: ${sample}`);
   }
+  const commands = new Set([...edition.keys()].map(rel => /^(?:commands\/([\w-]+)\.md|skills\/([\w-]+)\/SKILL\.md|agents\/([\w-]+)\.md)$/.exec(rel)).filter(Boolean).map(m => m[1] ?? m[2] ?? m[3]));
+  for (const rel of markdown) {
+    const body = rel === 'README.md' ? text(rel).replace('It ships no hooks and no scripts, and it needs no other plugin.', '') : text(rel);
+    for (const pattern of ABSENT) assert.doesNotMatch(body, pattern, rel);
+    for (const [, name] of body.matchAll(/\/my-architect:([\w-]+)/g)) assert.ok(commands.has(name), `${rel} names /my-architect:${name}`);
+    for (const [, target] of body.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+      if (/^[a-z]+:/i.test(target)) continue;
+      assert.ok(edition.has(path.posix.normalize(path.posix.join(path.posix.dirname(rel), target))), `${rel} links to ${target}`);
+    }
+  }
+});
+
+test('the text does not send anyone to another edition or plugin of ours', () => {
+  for (const sample of ['needs the full edition from the `d7561985/my-architect-marketplace` marketplace', 'Этот helper есть только в полной версии плагина']) assert.match(sample, OTHER_PLUGIN);
+  for (const rel of markdown) assert.doesNotMatch(withoutUrls(text(rel)).replace('## Directory edition', ''), OTHER_PLUGIN, rel);
 });
 
 test('the README explains the directory edition and connects without a key', () => {
   const readme = text('README.md');
   assert.ok(readme.split(/\s+/).filter(Boolean).length >= 40);
   assert.match(readme, /\*\*Connectors\*\* tab press \*\*Connect\*\*/);
-  assert.match(readme, /no hooks and no helper scripts/);
-  assert.match(readme, /Install one edition only/);
+  assert.match(readme, /It ships no hooks and no scripts, and it needs no other plugin\./);
 });
 
 test('nothing calls the plugin read-only, and the README says what its tools change', () => {
@@ -99,7 +133,6 @@ test('no step fetches rules or code from outside the plugin at run time', () => 
   for (const [rel, content] of edition) {
     const body = content.toString('utf8');
     assert.doesNotMatch(body, /\b(?:gh repo clone|git clone|pull --ff-only|curl |wget )/, rel);
-    if (/my-architect:personal-rules/.test(body)) assert.match(body, /do not fetch or copy rules from a repository by hand/, rel);
   }
 });
 

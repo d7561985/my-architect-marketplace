@@ -18,7 +18,7 @@
 
 ## 3. Агент составляет и применяет точный пакет
 
-Следуй [migration-package.md](migration-package.md): actual capability v2 → complete source metadata и самостоятельный semantic plan → offline compose (если нужен) → actual prepare → все страницы exact diff/coverage/residual → свежие `reviewBlockers` → authenticated review → apply → fresh verify. При поддерживаемой automation и применимом поручении агент принимает своё обоснованное exact предложение сам. `reviewMode` не заменяет ни пользовательский scope, ни серверные guards. Account-only/legacy mode, actual reject/defer и source conflict обрабатываются явно, без alternative writer.
+Следуй [migration-package.md](migration-package.md): actual capability v2 → complete source metadata и самостоятельный semantic plan → actual prepare → все страницы exact diff/coverage/residual → свежие `reviewBlockers` → authenticated review → apply → fresh verify. При поддерживаемой automation и применимом поручении агент принимает своё обоснованное exact предложение сам. `reviewMode` не заменяет ни пользовательский scope, ни серверные guards. Account-only/legacy mode, actual reject/defer и source conflict обрабатываются явно, без alternative writer.
 
 Сохрани точные requests/IDs/digests до mutations. Неопределённый ответ согласуй по тому же package/operation; не начинай новую миграцию от отсутствующего сообщения. Catalog verify подтверждает только каталоговую дельту и её сохранность, не всю adoption и не готовность продукта.
 

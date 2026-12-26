@@ -24,7 +24,7 @@ The MCP server is `https://my-architect.app/mcp`. You sign in once with your Goo
 
 ## Directory edition
 
-This is the edition published in the Anthropic plugin directory. It has the skills, agents, commands and the MCP connection, but no hooks and no helper scripts. The full edition from the `d7561985/my-architect-marketplace` marketplace adds checks at the start of each Claude Code session and the scripts behind `/my-architect:init` traceability and migration packages. Install one edition only; installing both loads the skills twice.
+This is the edition published in the Anthropic plugin directory: the skills, agents and commands together with the MCP connection. It ships no hooks and no scripts, and it needs no other plugin.
 
 ## What it reads and changes
 
