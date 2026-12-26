@@ -4,7 +4,7 @@ description: Design within the project’s authorized scope and preserve a clear
 
 Use the **design** skill in this plugin. Resolve `pid` through safe intake/setup, discover product capabilities globally, distinguish new/change/fix/technical, and read the complete mandatory addressed current/base/proposed context. Reuse existing work and applicable decisions.
 
-Before choosing an approach or planning it, follow `myarchitect/references/solution-discovery.md`: derive decisive criteria from requirements and check existing solutions or components, including platform/host and community plugins. Reuse an applicable prior choice; a known small fix does not require another market search.
+Before choosing an approach or planning it, follow `myarchitect/references/solution-discovery.md`: derive decisive criteria from requirements and check existing solutions or components, including what the platform and host already provide. Install nothing: the choice stays with the user. Reuse an applicable prior choice; a known small fix does not require another market search.
 
 Choose the smallest useful explanation or diagram for the actual uncertainty; an epic does not automatically require Event Storming, WBS or USM. Clarify real unresolved goal/scope/priority/UX tradeoffs or authority, continue independent authorized work, and do not repeat approval for routine sourced choices. A design-only request does not authorize implementation.
 

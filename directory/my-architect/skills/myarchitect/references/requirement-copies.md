@@ -49,7 +49,7 @@ consolidate_requirement_copies({
 
 `conflict`, `REQUIREMENT_COPIES_CONFLICT` и изменение хотя бы status/updatedAt исключают `consolidate-identical`, но не запрещают разрешённый адресный ремонт через отдельный `resolve-explicit`. Не выбирай «самое новое», «реестр главный» или «первый файл»; не копируй вариант во все файлы и не используй delete/update для обхода ошибки. Старый план `prev/to/expectTitle`, совпадающие заголовки и сводное число «равных» требований не доказывают состояние сейчас.
 
-Новый путь требует совместимого app/MCP 1.10.0+ и наблюдаемой поддержки удалённого сервера. Обновлённый плагин не обновляет уже запущенный MCP-процесс: после штатного обновления/перезапуска проверь read capability. Старые `inspect_requirement_copies`/`consolidate_requirement_copies` и их `supportedActions:['consolidate-identical']` не меняются; наличие этой capability не доказывает поддержку `resolve-explicit`.
+Новый путь требует совместимого app/MCP 1.10.0+ и наблюдаемой поддержки удалённого сервера. Перед использованием проверь read capability. Старые `inspect_requirement_copies`/`consolidate_requirement_copies` и их `supportedActions:['consolidate-identical']` не меняются; наличие этой capability не доказывает поддержку `resolve-explicit`.
 
 ```ts
 get_requirement_copy_detail({

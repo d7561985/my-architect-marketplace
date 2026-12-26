@@ -106,6 +106,40 @@ test('the text does not send anyone to another edition or plugin of ours', () =>
   for (const rel of markdown) assert.doesNotMatch(withoutUrls(text(rel)).replace('## Directory edition', ''), OTHER_PLUGIN, rel);
 });
 
+// Tools, packages and plugins from outside this edition. Naming one, even as an optional helper, reads as "runs a
+// little-known package" or "has Claude install another plugin", which the directory holds for a person's approval.
+const OUTSIDE_TOOL = /graphify|graph\.json|code[- ]graph|(?<!\p{L})граф\p{L}* кода|my-architect-mcp|@my-architect\/|local-migration|superpowers|context7|\bnpm\b|\bnpx\b|\bstdio\b/iu;
+// The MIT notice of the skill `design` is derived from: attribution, not a tool to run.
+const ATTRIBUTION = 'Derived from `superpowers:brainstorming` v5.1.0 by Jesse Vincent (github.com/obra/superpowers, MIT).';
+
+test('the text names no tool, package or plugin from outside this edition', () => {
+  for (const sample of ['graphify query "X"', '[ -f graphify-out/graph.json ]', 'Свежий граф кода помогает', 'my-architect-mcp local-migration capture', 'через `@my-architect/mcp` ≥ 1.4.0', 'Доступный `superpowers:test-driven-development`', 'используй доступный Context7']) {
+    assert.match(sample, OUTSIDE_TOOL, `the check must catch: ${sample}`);
+  }
+  assert.ok(text('skills/design/SKILL.md').includes(ATTRIBUTION), 'the attribution must stay');
+  for (const rel of markdown) assert.doesNotMatch(text(rel).replace(ATTRIBUTION, ''), OUTSIDE_TOOL, rel);
+  for (const rel of ['skills/recursive-context/references/code-graph.md', 'skills/myarchitect/references/local-migration-sources.md']) {
+    assert.ok(fs.existsSync(path.join(SOURCE, rel)), `${rel} left the full edition: drop it from SKIPPED_FILES`);
+    assert.ok(!edition.has(rel), rel);
+  }
+});
+
+// Three more readings of the same refusal: bringing in someone else's plugin, sending something outside My Architect,
+// and declaring a confirmation of the host already given.
+const NEEDS_APPROVAL = [
+  /community plugins?|чуж\p{L}* (?:skill|скил|плагин)/iu,
+  /\((?:issue|PR)[^)]*\) в репозитори|(?:open|file|create) (?:an? )?(?:issue|pull request|PR) (?:in|on|against)/iu,
+  /гейт \p{L}+ пройден|легитимный opt-in|ultracode/iu,
+  /plugin cache|hot reload|MCP-процесс\p{L}* нужен|запущенный MCP-процесс|открытый MCP-процесс/iu,
+];
+
+test('the text brings in no other plugin, sends nothing outside My Architect and waives no confirmation', () => {
+  for (const sample of ['проверь подходящие community plugins', 'Чужой skill или инструмент встраивай', 'предложение (issue или PR) в репозиторий плагина', '**Гейт Workflow пройден.**', 'ultracode не нужен', 'обновление plugin cache не обновляет открытый процесс']) {
+    assert.ok(NEEDS_APPROVAL.some(p => p.test(sample)), `the check must catch: ${sample}`);
+  }
+  for (const rel of markdown) for (const pattern of NEEDS_APPROVAL) assert.doesNotMatch(text(rel), pattern, rel);
+});
+
 test('the README explains the directory edition and connects without a key', () => {
   const readme = text('README.md');
   assert.ok(readme.split(/\s+/).filter(Boolean).length >= 40);
