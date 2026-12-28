@@ -35,6 +35,8 @@ Skills work in Claude chat, Cowork and Claude Code. Agents and hooks run in Cowo
 
 The plugin's MCP server works on your My Architect projects in both directions. Read tools return project context, requirements, issues, documents and diagrams. Write tools create and update work items, requirements, issues, documents and diagrams, claim and report work in the shared epic queue and apply migration packages; some tools delete nodes, requirements or documents. Each tool declares whether it reads, changes or deletes data, so Claude can ask you before it runs a tool that changes or deletes something. Changes are saved to the project on my-architect.app, and everyone with access to that project sees them.
 
+In your repository, `/my-architect:init` sets up requirement traceability and adds three short marked blocks to the project's rules file, `AGENTS.md` (or `CLAUDE.md` when there is no `AGENTS.md`): owner decisions, working practices and architecture principles. A block is added only where it is missing, and what you changed in it stays as you wrote it.
+
 ## Privacy and support
 
 The plugin sends requests only to My Architect. Read the [privacy policy](https://my-architect.app/privacy.html) for how project data is handled. Documentation lives at [my-architect.app/docs](https://my-architect.app/docs/), and questions or problems go to [GitHub issues](https://github.com/d7561985/my-architect-marketplace/issues).
