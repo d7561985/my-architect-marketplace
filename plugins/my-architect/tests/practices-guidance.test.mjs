@@ -102,6 +102,7 @@ test('practices text in the public plugin carries no personal or project-identif
   const extra = readdirSync(new URL('evals/', dir)).filter(name => name.endsWith('.md')).map(name => `evals/${name}`);
   const texts = [...new Set([...files, ...extra])].map(name => [name, readFileSync(new URL(name, dir), 'utf8')]);
   texts.push(['work-visibility practices block', visibility.split('```markdown\n   ' + marker)[1].split('```')[0]]);
+  texts.push(['work-visibility principles block', visibility.split('```markdown\n   <!-- my-architect:principles -->')[1].split('```')[0]]);
   const forbidden = [/дмитр|dzmitry|dmitry|harupa|гаруп/i, /promo.?factory|ai-video|vini|tarot|delulu|огородсити|reel-(?:god|studio)|tradingplatform/i,
     /ху[йяе]|бля|пизд|[её]б[ау]т|нахуй/i, /[$€]\s?\d|\d\s?(?:\$|€|usd|руб)/i, /[\w.+-]+@[\w-]+\.[\w.]+/, /\/Users\/|~\/projects\//];
   for (const [name, text] of texts) for (const pattern of forbidden) assert.doesNotMatch(text, pattern, `${name}: ${pattern}`);
