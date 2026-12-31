@@ -34,6 +34,7 @@ node "<resolved-plugin-directory>/scripts/workflow-contract.mjs" check
    <!-- my-architect:practices -->
    ## Working practices and lessons
    - General working practices (task size, owner questions, verification and acceptance, facts and numbers, architecture): my-architect skill `practices`. The owner's direct words and this file take precedence.
+   - A "passed" is a claim. When a mistake costs money, data, access or the main path, describe the check with: the expected result counted from a named version of the rule, the place where the mistake would be seen (a stored record before a screen), conditions and build, a planted fault it must fail on, a control on a known-good case, a second checker. Accept someone else's "passed" only when you see how many of how many, where the expected came from and that the check can fail; otherwise say "in part", "only measured", "not proven" or "not run". Full order: my-architect skill `myarchitect`, references/check-passport.md.
    - A new lesson or rule ("remember", "lesson", "rule"): route it by level before writing — general practice (plugin), personal (the owner's personal instruction file), project (this file and its AGENTS.md/CLAUDE.md twin) or tool. Say where it already lives, or that it is not in the general practices yet and propose adding it; write only after the owner's yes.
    - A rule repeated in two or more projects is proposed for the plugin's general practices. Canonical route: my-architect skill practices, references/lesson-routing.md.
    ```

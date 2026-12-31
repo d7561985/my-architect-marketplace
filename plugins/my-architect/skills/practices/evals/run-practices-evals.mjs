@@ -10,6 +10,7 @@
 // --repeat N: every scenario N times (records id, id#2, …). --side without: only the answers without the rule, so they
 // can be read before the rule is written; the next run keeps them and adds the rest.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { basename, join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -38,10 +39,13 @@ const core = ['skills/myarchitect/SKILL.md', 'skills/design/SKILL.md'];
 const practices = ['skills/practices/SKILL.md', 'skills/practices/references/lesson-routing.md'];
 const release = [...core, ...practices, 'skills/myarchitect/references/work-visibility.md', 'commands/init.md', 'commands/personal-rules.md'];
 const shared = data.files || (args.compare === 'release' ? release : null);
+// Read once: editing a file during a run must not mix two editions of the text. Each answer keeps the edition it was given.
+const once = make => { let value; return () => (value ??= make()); };
 const systems = {
-  without: () => pack(atBase, shared || core),
-  with: () => pack(now, shared || [...core, ...practices]),
+  without: once(() => pack(atBase, shared || core)),
+  with: once(() => pack(now, shared || [...core, ...practices])),
 };
+const edition = text => createHash('sha256').update(text).digest('hex').slice(0, 12);
 const empty = mkdtempSync(join(tmpdir(), 'practices-evals-'));
 
 function claude(prompt, system, model, schema) {
@@ -74,7 +78,7 @@ for (const { item, key } of runs) {
   const answers = results.scenarios[key]?.answers || {};
   for (const condition of args.side ? [args.side] : ['without', 'with']) {
     if (answers[condition]) continue;
-    answers[condition] = claude(prompt, systems[condition](), subjectModel);
+    answers[condition] = { ...claude(prompt, systems[condition](), subjectModel), edition: edition(systems[condition]()) };
     results.scenarios[key] = { answers };
     writeFileSync(out, JSON.stringify(results, null, 1));
     process.stderr.write(`${key} ${condition}: ${answers[condition].log.ms} ms, ${answers[condition].log.apiKeySource}\n`);

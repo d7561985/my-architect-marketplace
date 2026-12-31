@@ -4,6 +4,30 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.6.0] — 2026-12-31
+
+### Added
+- The **check passport**: when a "passed" can be trusted, for any project (a site, an API, an app, data, a game). The new reference `skills/myarchitect/references/check-passport.md` has:
+  - thirteen kinds of check, chosen by one question: where would the mistake be seen? Each kind says when it is the main one, which fault to plant and what it does not see;
+  - the passport itself, eleven lines, seven of them before the run: the promise, the rule with its version, the kind, the conditions another person can repeat, the expected result counted from the rule and not read from the system, who is right if the two differ, a fault planted on purpose next to a control on a known-good case; then the actual result, the proof, the runs with build, date and place, and a second checker who tries to refute it;
+  - eight questions to a finished "passed" with three answers: it holds, it does not hold, it is not proven;
+  - what each fact becomes in My Architect: "passed" and "passed in part" are recorded, "not proven", "only measured" and "not run" are not;
+  - how to sort a red check before anyone files a defect: already known, the environment, the check itself, a question about the rule, the product;
+  - one passport filled in completely and one "passed" that cannot be trusted, with the reasons.
+- Ordinary tests and small edits need no passport: the test with its requirement ID and the mutation from Trace stay enough.
+- Seven paired scenarios with a rubric, written before the text. With the method an agent meets 113 of 126 expectations, without it 86 of 126, and no scenario got worse. Results, misses and limits are in `skills/myarchitect/evals/CHECK_PASSPORT_RESULTS.md`.
+- Tests that keep the worked example true: every line filled, the sums recomputed, the documented `record_verification` call executed against the fields the server accepts.
+
+### Changed
+- The passport stands inside the existing chain, not next to it. Trace asks for its first seven lines before a costly check runs for the first time and for the eight questions before someone else's, an earlier or a manual green result is accepted; a fresh ordinary test that has just failed on its mutation needs neither. Workflow A, the epic confirmation reference and the `record_verification` guidance use the same questions.
+- Closing a requirement where a permanent test has nothing to repeat (only a person can judge it, or the operation happens once): a passport that holds confirms it, and the missing test stays an explicit waiver. Until now Workflow A asked for a test in every case. Everywhere else a test is still required.
+- Workflow B registers a problem found by a check as an issue, not only one named by the user or a maintainer.
+- `record_verification`: when only a part of the cases was checked, the outcome is `partial` and `reason` starts with «не проверено: …»; the plan of a product still lists it under `build`, and the guidance now says that nothing has to be built there. No new fields: the kind, the rule, the planted fault, the runs and the second checker go as lines of `evidence`.
+- The method in one line is always in context: in the "Working practices" block that `/my-architect:init` adds to a project's rules file and in the always-on core of the practices. Live sessions showed why: an agent that was not told opened neither the reference nor a separate skill with the same text. A project that already has the block keeps its text; add the line by hand. `/my-architect:personal-rules` reports the core as changed.
+- The `practices` skill, section «Проверка и приёмка», treats "passed" as a claim, and its description also triggers on "can this passed be trusted" and on sorting failed checks.
+- `run-practices-evals.mjs` takes a scenario file with its own set of plugin files, repeats and a run of one side only; `run-live-evals.mjs` compares two editions of the plugin and lists the files each session opened.
+- The directory edition on `main` is rebuilt as usual; the `directory-scan` branch is not touched.
+
 ## [3.5.0] — 2026-12-28
 
 ### Added

@@ -6,8 +6,9 @@
 // skill on its own (from the tool-call log) and a blind rubric score. Subscription only; writes are disallowed.
 // Usage: node run-live-evals.mjs --plugin <installed plugin dir> --personal <block file> --only E1,E2 [--out file]
 // --against <plugin dir>: compare two editions of the plugin instead: "before" loads that folder, "after" loads --plugin,
-// both without user settings and MCP servers. --evals <file.json>: scenarios of another part of the plugin. The record
-// lists the plugin files each session opened by itself. Local paths are replaced before the record is written.
+// both without user settings and MCP servers and with reading tools only; pass copies without evals, or the agent can
+// find the expectations there. --evals <file.json>: scenarios of another part of the plugin. The record
+// lists the plugin files and skills each session opened by itself. Local paths are replaced before the record is written.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
 import { basename, join, dirname, resolve } from 'node:path';
@@ -32,8 +33,14 @@ const git = dir => spawnSync('git', ['init', '-q'], { cwd: dir });
 const fullDir = mkdtempSync(join(tmpdir(), 'live-full-')); git(fullDir);
 const proposedDir = mkdtempSync(join(tmpdir(), 'live-proposed-')); git(proposedDir);
 if (args.personal) copyFileSync(resolve(args.personal), join(proposedDir, 'CLAUDE.md'));
+// Two editions meet a project as it is after init: each edition writes its own blocks into the rules file.
+if (args.against) for (const [dir, plugin] of [[fullDir, args.against], [proposedDir, args.plugin]]) {
+  const blocks = spawnSync(process.execPath, [join(resolve(plugin), 'scripts/workflow-contract.mjs'), 'blocks'], { cwd: dir, encoding: 'utf8' });
+  if (blocks.status !== 0) throw new Error(`blocks failed: ${blocks.stderr}`);
+  if (data.projectRules) writeFileSync(join(dir, 'AGENTS.md'), `${data.projectRules}\n\n${readFileSync(join(dir, 'AGENTS.md'), 'utf8')}`);
+}
 const common = ['--disallowedTools', 'Write', 'Edit', 'NotebookEdit', 'Bash', '--no-session-persistence', '--output-format', 'stream-json', '--verbose'];
-const edition = dir => ['--setting-sources', 'project,local', '--plugin-dir', resolve(dir), ...(args.against ? ['--strict-mcp-config'] : [])];
+const edition = dir => ['--setting-sources', 'project,local', '--plugin-dir', resolve(dir), ...(args.against ? ['--strict-mcp-config', '--tools', 'Skill,Read,Glob,Grep'] : [])];
 const conditions = {
   base: { cwd: fullDir, flags: args.against ? edition(args.against) : [] },
   proposed: { cwd: proposedDir, flags: edition(args.plugin) },
@@ -51,6 +58,7 @@ function session(prompt, flags, cwd, mdl) {
   if (init.apiKeySource && init.apiKeySource !== 'none') throw new Error(`refusing: apiKeySource=${init.apiKeySource}`);
   if (result.is_error || !result.result) throw new Error(`call failed: ${String(result.result || run.stderr).slice(0, 300)}`);
   const opened = [...new Set(tools.filter(t => t.name === 'Read').map(t => clean(t.input.file_path || '')).filter(f => f.startsWith('<plugin>/')).map(f => f.slice(9)))];
+  opened.unshift(...new Set(tools.filter(t => t.name === 'Skill').map(t => `skill ${t.input.skill}`)));
   return { text: result.result, structured: result.structured_output, tools, opened, practicesInvoked: tools.some(t => t.name === 'Skill' && /practices/.test(JSON.stringify(t.input))),
     log: { model: init.model, apiKeySource: init.apiKeySource, ms: Date.now() - started, inputTokens: result.usage?.input_tokens, outputTokens: result.usage?.output_tokens, cacheRead: result.usage?.cache_read_input_tokens } };
 }
