@@ -4,6 +4,42 @@ All notable changes to the `my-architect` plugin are documented here.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.6.0] — 2026-12-31
+
+### Added
+- The **check passport**: when a "passed" can be trusted, for any project (a site, an API, an app, data, a game). The new reference `skills/myarchitect/references/check-passport.md` has:
+  - thirteen kinds of check, chosen by one question: where would the mistake be seen? Each kind says when it is the main one, which fault to plant and what it does not see;
+  - the passport itself, eleven lines, seven of them before the run: the promise, the rule with its version, the kind, the conditions another person can repeat, the expected result counted from the rule and not read from the system, who is right if the two differ, a fault planted on purpose next to a control on a known-good case; then the actual result, the proof, the runs with build, date and place, and a second checker who tries to refute it;
+  - eight questions to a finished "passed" with three answers: it holds, it does not hold, it is not proven;
+  - what each fact becomes in My Architect: "passed" and "passed in part" are recorded, "not proven", "only measured" and "not run" are not;
+  - how to sort a red check before anyone files a defect: already known, the environment, the check itself, a question about the rule, the product;
+  - one passport filled in completely and one "passed" that cannot be trusted, with the reasons.
+- Ordinary tests and small edits need no passport: the test with its requirement ID and the mutation from Trace stay enough.
+- Seven paired scenarios with a rubric, written before the text. With the method an agent meets 113 of 126 expectations, without it 86 of 126, and no scenario got worse. Results, misses and limits are in `skills/myarchitect/evals/CHECK_PASSPORT_RESULTS.md`.
+- Tests that keep the worked example true: every line filled, the sums recomputed, the documented `record_verification` call executed against the fields the server accepts.
+
+### Changed
+- The passport stands inside the existing chain, not next to it. Trace asks for its first seven lines before a costly check runs for the first time and for the eight questions before someone else's, an earlier or a manual green result is accepted; a fresh ordinary test that has just failed on its mutation needs neither. Workflow A, the epic confirmation reference and the `record_verification` guidance use the same questions.
+- Closing a requirement where a permanent test has nothing to repeat (only a person can judge it, or the operation happens once): a passport that holds confirms it, and the missing test stays an explicit waiver. Until now Workflow A asked for a test in every case. Everywhere else a test is still required.
+- Workflow B registers a problem found by a check as an issue, not only one named by the user or a maintainer.
+- `record_verification`: when only a part of the cases was checked, the outcome is `partial` and `reason` starts with «не проверено: …»; the plan of a product still lists it under `build`, and the guidance now says that nothing has to be built there. No new fields: the kind, the rule, the planted fault, the runs and the second checker go as lines of `evidence`.
+- The method in one line is always in context: in the "Working practices" block that `/my-architect:init` adds to a project's rules file and in the always-on core of the practices. Live sessions showed why: an agent that was not told opened neither the reference nor a separate skill with the same text. A project that already has the block keeps its text; add the line by hand. `/my-architect:personal-rules` reports the core as changed.
+- The `practices` skill, section «Проверка и приёмка», treats "passed" as a claim, and its description also triggers on "can this passed be trusted" and on sorting failed checks.
+- `run-practices-evals.mjs` takes a scenario file with its own set of plugin files, repeats and a run of one side only; `run-live-evals.mjs` compares two editions of the plugin and lists the files each session opened.
+- The directory edition on `main` is rebuilt as usual; the `directory-scan` branch is not touched.
+
+## [3.5.0] — 2026-12-28
+
+### Added
+- `/my-architect:init` gives a project its **Architecture principles**: clean architecture, SOLID, KISS, DRY, YAGNI and TDD in one short table, marked `<!-- my-architect:principles -->`, with what each principle means and the check that guards it. Unlike the other two blocks it belongs to the project: the agent fills it in together with the person, and the plugin never edits it.
+- `workflow-contract.mjs blocks` adds the missing blocks (owner decisions, practices, architecture principles) to the project's rules file, so the result no longer depends on an agent copying text. It writes to `AGENTS.md`, or to `CLAUDE.md` when there is no `AGENTS.md`, and creates `AGENTS.md` with a `CLAUDE.md` that imports it when there is neither. Existing text and blocks stay byte for byte, a second run changes nothing, and the output names what was added and what was kept. Symbolic links, text that is not UTF-8 and a file that changes during the run are refused. The texts live once, in `references/work-visibility.md`.
+- Tests that run the action on every layout of the two files, and a test that the directory edition shows the same block and leaves adding it to the user.
+
+### Changed
+- Workflow contract version 5: a receipt of version 4 or older gets one startup reminder, and `check` reports a rules file without the architecture principles block.
+- The `practices` skill, section «Архитектура», starts with the project's own principles: a change follows them, and a departure is a short decision record in the same change.
+- The directory edition shows the third block next to the other two; as before, it writes no instruction files.
+
 ## [3.4.7] — 2026-12-26
 
 ### Fixed

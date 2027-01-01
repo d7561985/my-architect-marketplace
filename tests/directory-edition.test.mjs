@@ -187,6 +187,21 @@ test('no personal rules or host memory, and no writes to agent instruction files
   }
 });
 
+// In this edition the person adds the block: the text is the same, the script that writes it is not here.
+test('the edition shows the architecture principles block and leaves adding it to the person', () => {
+  const marker = '<!-- my-architect:principles -->';
+  const reference = 'skills/myarchitect/references/work-visibility.md';
+  const block = body => body.split('```markdown\n   ' + marker)[1]?.split('```')[0];
+  const full = block(fs.readFileSync(path.join(SOURCE, reference), 'utf8'));
+  assert.match(full ?? '', /## Architecture principles/);
+  assert.equal(block(text(reference)), full);
+  assert.match(text(reference), /где маркера `<!-- my-architect:principles -->` ещё нет, вставляет человек/);
+  const init = text('commands/init.md');
+  assert.match(init, /`<!-- my-architect:principles -->` marker is missing[^\n]*show the user those blocks[^\n]*the user adds them/);
+  assert.match(init, /Make it true together with the person/);
+  for (const body of [init, text(reference)]) assert.doesNotMatch(body, /\b(?:the|a|its) script\b|скрипт/i);
+});
+
 test('every directory rewrite replaces its passage and says why', () => {
   assert.ok(REWRITES.length > 0);
   for (const r of REWRITES) {

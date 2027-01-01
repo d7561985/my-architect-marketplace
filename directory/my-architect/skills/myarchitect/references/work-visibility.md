@@ -6,7 +6,7 @@
 
 Claude и Codex читают этот reference при первом входе/продолжении через skill, Z/D или `next`. Сверку ниже агент делает сам.
 
-Она смотрит, есть ли в локальных инструкциях блоки «Owner decisions» и «Working practices and lessons» (шаг 3), подключает ли `CLAUDE.md` канон правил `AGENTS.md` строкой `@AGENTS.md`, не исключён ли `AGENTS.md` из git и не больше ли он 32 КиБ. Если в репозитории уже есть `.architect/agent-workflow.json`, это квитанция прежней сверки, а не доказательство прав, свежего сервера, завершённой миграции или истинности текста: прочитай её и проверь только применимую дельту. Плагин такую квитанцию не создаёт и не меняет.
+Она смотрит, есть ли в локальных инструкциях блоки «Owner decisions», «Working practices and lessons» и «Architecture principles» (шаг 3), подключает ли `CLAUDE.md` канон правил `AGENTS.md` строкой `@AGENTS.md`, не исключён ли `AGENTS.md` из git и не больше ли он 32 КиБ. Если в репозитории уже есть `.architect/agent-workflow.json`, это квитанция прежней сверки, а не доказательство прав, свежего сервера, завершённой миграции или истинности текста: прочитай её и проверь только применимую дельту. Плагин такую квитанцию не создаёт и не меняет.
 
 1. Прочитай текущий запрос, сохранённый checkpoint/принятые owner rules и обе локальные инструкции, если они есть. Установи точный pid по setup. Найди конкретное противоречие, например сгенерированное агентом «owner сам ставит эпики в очередь» при прямом поручении самостоятельно вести реализацию и её видимость.
 2. Найди только доказанно устаревшее правило и покажи человеку старую строку, предлагаемую замену, источник принятого поручения и причину; правит он сам, эта версия плагина файлы инструкций не меняет. Прямое актуальное поручение владельца имеет приоритет над противоречащей старой локальной памяткой: не требуй повторного разрешения или доказательства её авторства, если новое указание однозначно. Сохрани остальные реальные ограничения владельца: read-only, release/deploy approval, запрет новых направлений, пределы данных/доступа. Новый плагин сам по себе их не отменяет. Если актуального разрешения недостаточно и происхождение запрета неизвестно, либо актуальные указания реально конфликтуют, задай один конкретный вопрос о зависимом действии; независимая разрешённая работа продолжается. Не объявляй любое неудобное правило «сгенерированным».
@@ -28,8 +28,34 @@ Claude и Codex читают этот reference при первом входе/�
    <!-- my-architect:practices -->
    ## Working practices and lessons
    - General working practices (task size, owner questions, verification and acceptance, facts and numbers, architecture): my-architect skill `practices`. The owner's direct words and this file take precedence.
+   - A "passed" is a claim. When a mistake costs money, data, access or the main path, describe the check with: the expected result counted from a named version of the rule, the place where the mistake would be seen (a stored record before a screen), conditions and build, a planted fault it must fail on, a control on a known-good case, a second checker. Accept someone else's "passed" only when you see how many of how many, where the expected came from and that the check can fail; otherwise say "in part", "only measured", "not proven" or "not run". Full order: my-architect skill `myarchitect`, references/check-passport.md.
    - A new lesson or rule ("remember", "lesson", "rule"): route it by level before writing — general practice (plugin), project (this file and its AGENTS.md/CLAUDE.md twin) or tool. Say where it already lives, or that it is not in the general practices yet and propose adding it; write only after the owner's yes.
    - A rule repeated in two or more projects is proposed for the plugin's general practices. Canonical route: my-architect skill practices, references/lesson-routing.md.
+   ```
+
+   Третий блок — «Architecture principles» (договор версии 5): чистая архитектура, SOLID, KISS, DRY, YAGNI и TDD для любого изменения, кто бы его ни делал. Первые два блока — ссылки на правила плагина, а этот блок принадлежит проекту: люди вписывают в таблицу, что каждый принцип значит здесь и какая проверка его держит. Показывай его так же: где маркера `<!-- my-architect:principles -->` ещё нет, вставляет человек, и дальше блок ведёт он сам.
+
+   ```markdown
+   <!-- my-architect:principles -->
+   ## Architecture principles
+
+   These rules hold for every change, whoever makes it: a person or an agent. The table is a start. Make it true for this
+   project: write what each principle means here and name the check that guards it.
+
+   | Principle | What it means | Guarded by |
+   |---|---|---|
+   | **Clean architecture** | The rules of the product do not know where data is stored, how it is shown or who calls them. Dependencies point inward only, so a database, a framework or an outside service can be replaced without touching the rules. | review; better, a test of the allowed imports |
+   | **SOLID** | One module has one reason to change. New behavior is new code, not one more branch inside old code. A caller depends on a small contract, not on the whole other part. | review |
+   | **KISS** | The simplest thing that solves today's task: a function before a class, a file before a service. The next reader understands it without a guide. | review |
+   | **DRY** | One rule lives in one place, and everyone calls it. Two similar lines with different meanings are not a repetition. | review |
+   | **YAGNI** | No layer, setting or library "for later". An abstraction appears together with its second real use. | review |
+   | **TDD** | First a test that fails, then the smallest code that passes it, then the cleanup. A bug gets a test that reproduces it before the fix. | the test suite in CI |
+
+   - Read the code around your change first and follow its ways.
+   - Leave a principle only openly: a short decision record (why, what was decided, what was rejected) in the same change. Never
+     weaken a check silently.
+   - Do not rewrite old code only to satisfy this table. List what does not fit yet as an exception with its reason; new code
+     follows the rules.
    ```
 
    **Канон правил проекта — `AGENTS.md` в git (договор версии 4).** Его читают оба агента: Codex — сам, Claude Code — через строку `@AGENTS.md` в `CLAUDE.md` (без неё Claude читает `AGENTS.md`, только когда `CLAUDE.md` нет). В `CLAUDE.md` остаются строка импорта и то, что нужно одному Claude; правила и блоки плагина живут в `AGENTS.md`, поэтому второй копии нет. Держи `AGENTS.md` до 32 КиБ — дальше Codex не читает: длинные справочные материалы — отдельными документами со ссылкой. `AGENTS.md`, исключённый из git, — проблема: на другой машине и у команды правил нет. Если оба файла есть и расходятся, покажи расхождение и предлагаемый текст слияния в `AGENTS.md` с импортом в `CLAUDE.md`; переносит человек. Для проекта только с `CLAUDE.md` предложи такой переход при init.

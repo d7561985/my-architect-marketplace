@@ -20,7 +20,7 @@
   {
     "file": "commands/init.md",
     "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
-    "find": "(including where the owner-decisions and practices blocks were added)",
+    "find": "(including where the owner-decisions, practices and architecture principles blocks were added)",
     "replace": "(and the blocks shown to the user for AGENTS.md and CLAUDE.md)"
   },
   {
@@ -38,8 +38,14 @@
   {
     "file": "commands/init.md",
     "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
-    "find": "Add the short owner-decisions block from its step 3 to the project's AGENTS.md and CLAUDE.md where the `<!-- my-architect:owner-decisions -->` marker is missing, at first init and when the workflow contract is upgraded; the canonical rule stays in the skill, and nothing is written to the user's personal `~/.claude/CLAUDE.md`. In the same way add the practices block (`<!-- my-architect:practices -->`, contract 3) to the project's AGENTS.md and CLAUDE.md: general practices live in the `practices` skill, and a new lesson or rule is routed by level and written only after the owner's yes.",
-    "replace": "Where the `<!-- my-architect:owner-decisions -->` or `<!-- my-architect:practices -->` marker is missing in the project's AGENTS.md or CLAUDE.md, show the user those blocks from its step 3 and where they go; the user adds them. This edition does not edit agent instruction files itself."
+    "find": "Its step 3 holds three blocks for the project's rules. A script adds the missing ones, so do not copy the texts by hand; run it from the project root:\n\n```bash\nnode \"${CLAUDE_PLUGIN_ROOT}/scripts/workflow-contract.mjs\" blocks\n```\n\nResolve the installed plugin directory if `CLAUDE_PLUGIN_ROOT` is not available to the command shell. The script adds the short owner-decisions block (`<!-- my-architect:owner-decisions -->`), the practices block (`<!-- my-architect:practices -->`, contract 3) and the architecture principles block (`<!-- my-architect:principles -->`, contract 5) to the rules that the project's AGENTS.md and CLAUDE.md share, where the marker is missing, at first init and when the workflow contract is upgraded. It writes to `AGENTS.md`, or to `CLAUDE.md` when there is no `AGENTS.md`. With neither it creates `AGENTS.md` and a `CLAUDE.md` that imports it; in such a repository run it between steps 1 and 2, because the installer of step 2 creates `CLAUDE.md` alone. What is already there stays byte for byte, so running init again adds nothing twice, and the output names what was added and what was kept. The canonical rule of the first two blocks stays in the skills, a new lesson or rule is routed by level and written only after the owner's yes, and nothing is written to the user's personal `~/.claude/CLAUDE.md`.",
+    "replace": "Where the `<!-- my-architect:owner-decisions -->`, `<!-- my-architect:practices -->` or `<!-- my-architect:principles -->` marker is missing in the project's AGENTS.md or CLAUDE.md, show the user those blocks from its step 3 and where they go; the user adds them. This edition does not edit agent instruction files itself."
+  },
+  {
+    "file": "commands/init.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Write it into the block after the person's yes; without an answer",
+    "replace": "The person puts it into the block; without an answer"
   },
   {
     "file": "commands/init.md",
@@ -62,14 +68,26 @@
   {
     "file": "skills/myarchitect/references/work-visibility.md",
     "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
-    "find": "Добавь его в используемые проектом AGENTS.md и CLAUDE.md (в оба, если в проекте работают и Claude, и Codex), где маркера `<!-- my-architect:owner-decisions -->` ещё нет; существующий блок не дублируй. В личный `~/.claude/CLAUDE.md` пользователя ни плагин, ни агент ничего не пишут: правило проекта живёт в проекте.",
+    "find": "Где маркера `<!-- my-architect:owner-decisions -->` в правилах проекта ещё нет, блок добавляет скрипт ниже; существующий не дублируется. В личный `~/.claude/CLAUDE.md` пользователя ни плагин, ни агент ничего не пишут: правило проекта живёт в проекте.",
     "replace": "Где маркера `<!-- my-architect:owner-decisions -->` ещё нет, покажи человеку этот блок для используемых проектом AGENTS.md и CLAUDE.md (в оба, если в проекте работают и Claude, и Codex); вставляет он сам, существующий блок не дублируется."
   },
   {
     "file": "skills/myarchitect/references/work-visibility.md",
     "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
-    "find": "Добавляй его так же: в используемые проектом AGENTS.md и CLAUDE.md, где маркера `<!-- my-architect:practices -->` ещё нет, без дубля и без записи в личный файл пользователя.",
+    "find": "Добавляется он так же: где маркера `<!-- my-architect:practices -->` ещё нет, без дубля и без записи в личный файл пользователя.",
     "replace": "Показывай его так же: где маркера `<!-- my-architect:practices -->` ещё нет, вставляет человек, без дубля."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 1.G: the edition does not change agent instruction files; it shows the text, the user adds it",
+    "find": "Плагин только добавляет его там, где маркера `<!-- my-architect:principles -->` ещё нет, и потом не правит.",
+    "replace": "Показывай его так же: где маркера `<!-- my-architect:principles -->` ещё нет, вставляет человек, и дальше блок ведёт он сам."
+  },
+  {
+    "file": "skills/myarchitect/references/work-visibility.md",
+    "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
+    "find": "   Недостающие блоки добавляет скрипт, руками их не копируй. Запускай его из корня проекта:\n\n   ```sh\n   node \"<resolved-plugin-directory>/scripts/workflow-contract.mjs\" blocks\n   ```\n\n   Он берёт тексты из этого файла и пишет в `AGENTS.md`, а если его нет — в `CLAUDE.md`; если нет обоих, создаёт `AGENTS.md` с блоками и `CLAUDE.md` со строкой `@AGENTS.md`. Всё, что уже есть в файле, остаётся байт в байт, повторный запуск ничего не меняет. В ответе — что добавлено, что оставлено и нужен ли `CLAUDE.md` импорт: это слияние — после «да» владельца.\n\n",
+    "replace": ""
   },
   {
     "file": "skills/myarchitect/references/work-visibility.md",
@@ -266,7 +284,7 @@
   {
     "file": "commands/init.md",
     "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
-    "find": "Persist `.architect/agent-workflow.json` with the real authority source and reviewed instruction hashes. The installer does not acknowledge this semantic review on your behalf. Codex uses the same skill/check as Claude even when SessionStart hooks are unavailable.",
+    "find": "Record the review last, because the receipt keeps the hashes of the files as they were reviewed. Persist `.architect/agent-workflow.json` with the real authority source and reviewed instruction hashes. The installer does not acknowledge this semantic review on your behalf. Codex uses the same skill/check as Claude even when SessionStart hooks are unavailable.",
     "replace": "Report the result of the review to the user. Codex follows the same skill as Claude."
   },
   {
@@ -296,8 +314,8 @@
   {
     "file": "skills/myarchitect/references/work-visibility.md",
     "why": "policy 2.B and a reviewer request of 2026-12-13: the edition does not mention hooks, scripts or commands it does not ship",
-    "find": "SessionStart-хук — напоминание, не единственная доставка инструкции: если host не исполняет hooks, выполни тот же read-only check из установленного плагина:\n\n```sh\nnode \"<resolved-plugin-directory>/scripts/workflow-contract.mjs\" check\n```\n\nПроектный `.architect/agent-workflow.json` хранит `contractVersion:1`, точный `projectId`, `authoritySource`, дату и hashes проверенных `AGENTS.md`/`CLAUDE.md`. Это квитанция адресного пересмотра локальных инструкций, не доказательство прав, свежего сервера, завершённой миграции или истинности текста. Нет квитанции/иная версия/изменился hash → проверь только применимую дельту, не повторяй весь аудит проекта. Ошибка или future schema сохраняются для разбора; не перезаписывай их ради тишины хука.\n\nДоговор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока. Договор версии 3 так же добавил блок «Working practices and lessons» (шаг 3): квитанция версии 1 или 2 даёт одно напоминание, отсутствие любого из двух маркеров — своё. Договор версии 4 делает канон правил проекта `AGENTS.md` (шаг 3): `CLAUDE.md`, подключающий его строкой `@AGENTS.md`, несёт его блоки; `check` сообщает, если `CLAUDE.md` его не подключает, если `AGENTS.md` исключён из git или больше 32 КиБ.\n\n",
-    "replace": "Сверку ниже агент делает сам.\n\nОна смотрит, есть ли в локальных инструкциях блоки «Owner decisions» и «Working practices and lessons» (шаг 3), подключает ли `CLAUDE.md` канон правил `AGENTS.md` строкой `@AGENTS.md`, не исключён ли `AGENTS.md` из git и не больше ли он 32 КиБ. Если в репозитории уже есть `.architect/agent-workflow.json`, это квитанция прежней сверки, а не доказательство прав, свежего сервера, завершённой миграции или истинности текста: прочитай её и проверь только применимую дельту. Плагин такую квитанцию не создаёт и не меняет.\n\n"
+    "find": "SessionStart-хук — напоминание, не единственная доставка инструкции: если host не исполняет hooks, выполни тот же read-only check из установленного плагина:\n\n```sh\nnode \"<resolved-plugin-directory>/scripts/workflow-contract.mjs\" check\n```\n\nПроектный `.architect/agent-workflow.json` хранит `contractVersion:1`, точный `projectId`, `authoritySource`, дату и hashes проверенных `AGENTS.md`/`CLAUDE.md`. Это квитанция адресного пересмотра локальных инструкций, не доказательство прав, свежего сервера, завершённой миграции или истинности текста. Нет квитанции/иная версия/изменился hash → проверь только применимую дельту, не повторяй весь аудит проекта. Ошибка или future schema сохраняются для разбора; не перезаписывай их ради тишины хука.\n\nДоговор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока. Договор версии 3 так же добавил блок «Working practices and lessons» (шаг 3): квитанция версии 1 или 2 даёт одно напоминание, отсутствие любого из двух маркеров — своё. Договор версии 4 делает канон правил проекта `AGENTS.md` (шаг 3): `CLAUDE.md`, подключающий его строкой `@AGENTS.md`, несёт его блоки; `check` сообщает, если `CLAUDE.md` его не подключает, если `AGENTS.md` исключён из git или больше 32 КиБ. Договор версии 5 добавил блок «Architecture principles» (шаг 3): квитанция версии 1–4 даёт одно напоминание, отсутствие маркера — своё.\n\n",
+    "replace": "Сверку ниже агент делает сам.\n\nОна смотрит, есть ли в локальных инструкциях блоки «Owner decisions», «Working practices and lessons» и «Architecture principles» (шаг 3), подключает ли `CLAUDE.md` канон правил `AGENTS.md` строкой `@AGENTS.md`, не исключён ли `AGENTS.md` из git и не больше ли он 32 КиБ. Если в репозитории уже есть `.architect/agent-workflow.json`, это квитанция прежней сверки, а не доказательство прав, свежего сервера, завершённой миграции или истинности текста: прочитай её и проверь только применимую дельту. Плагин такую квитанцию не создаёт и не меняет.\n\n"
   },
   {
     "file": "skills/myarchitect/references/work-visibility.md",

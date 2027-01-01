@@ -12,13 +12,13 @@ node "<resolved-plugin-directory>/scripts/workflow-contract.mjs" check
 
 Проектный `.architect/agent-workflow.json` хранит `contractVersion:1`, точный `projectId`, `authoritySource`, дату и hashes проверенных `AGENTS.md`/`CLAUDE.md`. Это квитанция адресного пересмотра локальных инструкций, не доказательство прав, свежего сервера, завершённой миграции или истинности текста. Нет квитанции/иная версия/изменился hash → проверь только применимую дельту, не повторяй весь аудит проекта. Ошибка или future schema сохраняются для разбора; не перезаписывай их ради тишины хука.
 
-Договор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока. Договор версии 3 так же добавил блок «Working practices and lessons» (шаг 3): квитанция версии 1 или 2 даёт одно напоминание, отсутствие любого из двух маркеров — своё. Договор версии 4 делает канон правил проекта `AGENTS.md` (шаг 3): `CLAUDE.md`, подключающий его строкой `@AGENTS.md`, несёт его блоки; `check` сообщает, если `CLAUDE.md` его не подключает, если `AGENTS.md` исключён из git или больше 32 КиБ.
+Договор версии 2 добавил блок «Owner decisions» (шаг 3). Квитанция версии 1 даёт одно напоминание: добавь блок, перечитай файлы и запиши квитанцию заново; остальные локальные правила ради этого повторно не пересматривай. `check` напоминает и тогда, когда в существующем AGENTS.md или CLAUDE.md нет маркера блока. Договор версии 3 так же добавил блок «Working practices and lessons» (шаг 3): квитанция версии 1 или 2 даёт одно напоминание, отсутствие любого из двух маркеров — своё. Договор версии 4 делает канон правил проекта `AGENTS.md` (шаг 3): `CLAUDE.md`, подключающий его строкой `@AGENTS.md`, несёт его блоки; `check` сообщает, если `CLAUDE.md` его не подключает, если `AGENTS.md` исключён из git или больше 32 КиБ. Договор версии 5 добавил блок «Architecture principles» (шаг 3): квитанция версии 1–4 даёт одно напоминание, отсутствие маркера — своё.
 
 1. Прочитай текущий запрос, сохранённый checkpoint/принятые owner rules и обе локальные инструкции, если они есть. Установи точный pid по setup. Найди конкретное противоречие, например сгенерированное агентом «owner сам ставит эпики в очередь» при прямом поручении самостоятельно вести реализацию и её видимость.
 2. Исправь только доказанно устаревшее правило, с источником принятого поручения и причиной. Прямое актуальное поручение владельца имеет приоритет над противоречащей старой локальной памяткой: не требуй повторного разрешения или доказательства её авторства, если новое указание однозначно. Сохрани остальные реальные ограничения владельца: read-only, release/deploy approval, запрет новых направлений, пределы данных/доступа. Новый плагин сам по себе их не отменяет. Если актуального разрешения недостаточно и происхождение запрета неизвестно, либо актуальные указания реально конфликтуют, задай один конкретный вопрос о зависимом действии; независимая разрешённая работа продолжается. Не объявляй любое неудобное правило «сгенерированным».
 3. Сохрани переносимую короткую ссылку в используемых проектом `AGENTS.md`/`CLAUDE.md`: «Accepted implementation work is registered, enqueued and claimed by the agent under myarchitect references/work-visibility.md; preserve explicit owner restrictions. Workflow review: .architect/agent-workflow.json». Не создавай вторую копию всего skill и не правь установленный cache. Если проект использует только один instruction file, достаточно этого файла плюс общего receipt; второй host обязан прочитать binding и этот reference через skill.
 
-   Там же держи короткий блок «Owner decisions» ниже — ссылку-правило, а не копию: канон — [design](../../design/SKILL.md), раздел 1, [solution-discovery.md](solution-discovery.md) и Workflow Z, шаг 1. Добавь его в используемые проектом AGENTS.md и CLAUDE.md (в оба, если в проекте работают и Claude, и Codex), где маркера `<!-- my-architect:owner-decisions -->` ещё нет; существующий блок не дублируй. В личный `~/.claude/CLAUDE.md` пользователя ни плагин, ни агент ничего не пишут: правило проекта живёт в проекте.
+   Там же держи короткий блок «Owner decisions» ниже — ссылку-правило, а не копию: канон — [design](../../design/SKILL.md), раздел 1, [solution-discovery.md](solution-discovery.md) и Workflow Z, шаг 1. Где маркера `<!-- my-architect:owner-decisions -->` в правилах проекта ещё нет, блок добавляет скрипт ниже; существующий не дублируется. В личный `~/.claude/CLAUDE.md` пользователя ни плагин, ни агент ничего не пишут: правило проекта живёт в проекте.
 
    ```markdown
    <!-- my-architect:owner-decisions -->
@@ -28,15 +28,49 @@ node "<resolved-plugin-directory>/scripts/workflow-contract.mjs" check
    - Canonical rule: my-architect skills — design, section 1; myarchitect references/solution-discovery.md and Workflow Z.
    ```
 
-   Рядом — блок «Working practices and lessons» (договор версии 3): общие практики живут в скиле [practices](../../practices/SKILL.md), а новый урок или правило проходит [маршрут по уровням](../../practices/references/lesson-routing.md). Добавляй его так же: в используемые проектом AGENTS.md и CLAUDE.md, где маркера `<!-- my-architect:practices -->` ещё нет, без дубля и без записи в личный файл пользователя.
+   Рядом — блок «Working practices and lessons» (договор версии 3): общие практики живут в скиле [practices](../../practices/SKILL.md), а новый урок или правило проходит [маршрут по уровням](../../practices/references/lesson-routing.md). Добавляется он так же: где маркера `<!-- my-architect:practices -->` ещё нет, без дубля и без записи в личный файл пользователя.
 
    ```markdown
    <!-- my-architect:practices -->
    ## Working practices and lessons
    - General working practices (task size, owner questions, verification and acceptance, facts and numbers, architecture): my-architect skill `practices`. The owner's direct words and this file take precedence.
+   - A "passed" is a claim. When a mistake costs money, data, access or the main path, describe the check with: the expected result counted from a named version of the rule, the place where the mistake would be seen (a stored record before a screen), conditions and build, a planted fault it must fail on, a control on a known-good case, a second checker. Accept someone else's "passed" only when you see how many of how many, where the expected came from and that the check can fail; otherwise say "in part", "only measured", "not proven" or "not run". Full order: my-architect skill `myarchitect`, references/check-passport.md.
    - A new lesson or rule ("remember", "lesson", "rule"): route it by level before writing — general practice (plugin), personal (the owner's personal instruction file), project (this file and its AGENTS.md/CLAUDE.md twin) or tool. Say where it already lives, or that it is not in the general practices yet and propose adding it; write only after the owner's yes.
    - A rule repeated in two or more projects is proposed for the plugin's general practices. Canonical route: my-architect skill practices, references/lesson-routing.md.
    ```
+
+   Третий блок — «Architecture principles» (договор версии 5): чистая архитектура, SOLID, KISS, DRY, YAGNI и TDD для любого изменения, кто бы его ни делал. Первые два блока — ссылки на правила плагина, а этот блок принадлежит проекту: люди вписывают в таблицу, что каждый принцип значит здесь и какая проверка его держит. Плагин только добавляет его там, где маркера `<!-- my-architect:principles -->` ещё нет, и потом не правит.
+
+   ```markdown
+   <!-- my-architect:principles -->
+   ## Architecture principles
+
+   These rules hold for every change, whoever makes it: a person or an agent. The table is a start. Make it true for this
+   project: write what each principle means here and name the check that guards it.
+
+   | Principle | What it means | Guarded by |
+   |---|---|---|
+   | **Clean architecture** | The rules of the product do not know where data is stored, how it is shown or who calls them. Dependencies point inward only, so a database, a framework or an outside service can be replaced without touching the rules. | review; better, a test of the allowed imports |
+   | **SOLID** | One module has one reason to change. New behavior is new code, not one more branch inside old code. A caller depends on a small contract, not on the whole other part. | review |
+   | **KISS** | The simplest thing that solves today's task: a function before a class, a file before a service. The next reader understands it without a guide. | review |
+   | **DRY** | One rule lives in one place, and everyone calls it. Two similar lines with different meanings are not a repetition. | review |
+   | **YAGNI** | No layer, setting or library "for later". An abstraction appears together with its second real use. | review |
+   | **TDD** | First a test that fails, then the smallest code that passes it, then the cleanup. A bug gets a test that reproduces it before the fix. | the test suite in CI |
+
+   - Read the code around your change first and follow its ways.
+   - Leave a principle only openly: a short decision record (why, what was decided, what was rejected) in the same change. Never
+     weaken a check silently.
+   - Do not rewrite old code only to satisfy this table. List what does not fit yet as an exception with its reason; new code
+     follows the rules.
+   ```
+
+   Недостающие блоки добавляет скрипт, руками их не копируй. Запускай его из корня проекта:
+
+   ```sh
+   node "<resolved-plugin-directory>/scripts/workflow-contract.mjs" blocks
+   ```
+
+   Он берёт тексты из этого файла и пишет в `AGENTS.md`, а если его нет — в `CLAUDE.md`; если нет обоих, создаёт `AGENTS.md` с блоками и `CLAUDE.md` со строкой `@AGENTS.md`. Всё, что уже есть в файле, остаётся байт в байт, повторный запуск ничего не меняет. В ответе — что добавлено, что оставлено и нужен ли `CLAUDE.md` импорт: это слияние — после «да» владельца.
 
    **Канон правил проекта — `AGENTS.md` в git (договор версии 4).** Его читают оба агента: Codex — сам, Claude Code — через строку `@AGENTS.md` в `CLAUDE.md` (без неё Claude читает `AGENTS.md`, только когда `CLAUDE.md` нет). В `CLAUDE.md` остаются строка импорта и то, что нужно одному Claude; правила и блоки плагина живут в `AGENTS.md`, поэтому второй копии нет. Держи `AGENTS.md` до 32 КиБ — дальше Codex не читает: длинные справочные материалы — отдельными документами со ссылкой. `AGENTS.md`, исключённый из git, — проблема: на другой машине и у команды правил нет. Если оба файла есть и расходятся, не сливай молча: покажи расхождение, предложи смысловое слияние в `AGENTS.md` и импорт в `CLAUDE.md`, пиши после «да» владельца по процессу проекта. Для проекта только с `CLAUDE.md` предложи такой переход при init; без ответа ничего не переноси.
 4. После смысловой сверки и reread сохрани квитанцию с настоящим источником разрешения (`authoritySource`), не выдуманной ссылкой:

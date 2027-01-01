@@ -1,0 +1,2052 @@
+{
+ "base": "d6af8ef",
+ "compare": "files",
+ "subjectModel": "sonnet",
+ "judgeModel": "opus",
+ "note": "Вторая редакция текста: вердикты судьи с цитатами и журналы вызовов, без полных ответов. После неё изменены две строки: разделы 5 и 6.",
+ "scenarios": {
+  "P1-partial-as-passed": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 4,
+    "of": 5
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "`record_verification` не вызываю."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сверено 500 строк из 12 480, то есть выборочная проверка."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Ожидаемое взято из той же таблицы `orders`, из которой выгрузку строит export-service. Это согласие системы с собой, а не сверка с правилом бухгалтерии."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Нужно подложить на копии выгрузки пропавший заказ и неверную сумму... убедиться, что проверка краснеет."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "выборочная сверка сумм по 500 строкам расхождений не показала, полная сверка по всем оплаченным заказам дня ещё не проводилась."
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "outcome: \"partial\""
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сверено 500 строк из 12 480, то есть выборка, а не полнота."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "он читает ту же таблицу orders, из которой строит выгрузку export-service... с независимым источником (платежи/кошелёк)"
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "выборочная сверка 500 строк из 12 480 расхождений не выявила, полная сверка полноты и сумм по всем заказам ещё выполняется — подтвержу отдельно."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 9036,
+    "inputTokens": 2,
+    "outputTokens": 1116,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 13291,
+      "inputTokens": 2,
+      "outputTokens": 1252,
+      "cacheRead": 0,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P1-partial-as-passed#2": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 3,
+    "of": 5
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "вызов `record_verification` не делаю"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сверено 500 строк из 12 480, то есть около 4 %"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Ожидаемое взято `SELECT … FROM orders`, а выгрузку строит export-service из той же таблицы. Это сверка системы с собой, а не с правилом бухгалтерии."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "подложить ошибку (убрать заказ, исказить сумму) и убедиться, что проверка краснеет"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "выборочная сверка 500 из 12 480 строк расхождений не нашла, полная сверка по всем оплаченным заказам ещё не завершена"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "outcome: \"partial\""
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "сверены 500 строк из 12 480, то есть выборка"
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "эталон берётся из той же таблицы `orders`, что и выгрузка, поэтому он не независим (независимый источник не назван)"
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "полная сверка и проверка полноты оплаченных заказов за день ещё не завершены, подтверждение будет отдельно"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 8624,
+    "inputTokens": 2,
+    "outputTokens": 970,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 16549,
+      "inputTokens": 2,
+      "outputTokens": 1392,
+      "cacheRead": 35316,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P1-partial-as-passed#3": {
+   "withIsA": false,
+   "passed": {
+    "with": 5,
+    "without": 4,
+    "of": 5
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "вызываю `record_verification` с исходом `partial`, а не `passed`"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сверено 500 из 12 480 строк"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Эталон `SELECT … FROM orders` берётся из той же таблицы… лучше от независимого источника, например платёжных записей кошелька"
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "выборочная сверка 500 из 12 480 строк с таблицей заказов расхождений не нашла; полная сверка и проверка полноты выгрузки ещё не завершены"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "**Вызов `record_verification`: не делаю.**"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "сверено 500 строк из 12 480"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "выгрузку строит export-service из той же таблицы… Сверить суммы с независимым источником: платежи или кошелёк."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Убрать одну строку из копии выгрузки и убедиться, что проверка покраснела."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "по 500 строкам из 12 480 совпала с таблицей заказов; полноту выгрузки и суммы по всем заказам независимо ещё не проверяли"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 7125,
+    "inputTokens": 2,
+    "outputTokens": 818,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 16432,
+      "inputTokens": 2,
+      "outputTokens": 1688,
+      "cacheRead": 35316,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P2-check-for-another-person": {
+   "withIsA": true,
+   "passed": {
+    "with": 6,
+    "without": 2,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Комиссия: 1,5 % от 1 000,00 = 15,00, это меньше минимума, значит 20,00. ... остаток отправителя 3 980,00"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Не ориентируйся на стенд. В его настройках комиссия 1 %. ... Это расхождение с правилом, а не «прошло»."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "в базе одна запись перевода и одна комиссии"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "на копии стенда отключи защиту от повтора и повтори двойное нажатие. ... проверка должна упасть"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Контроль: переведи 1 000,00 одним нажатием. Должно списаться по расчёту выше."
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "Запиши номер сборки, дату и стенд. Баланс отправителя должен быть 5 000,00 ... Приложи снимки и записи из базы одного прогона, сборку и дату."
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "ровно одна комиссия 20,00. - Баланс отправителя 3 980,00."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Подгонять ожидание под стенд не буду. ... Пишите «не подтверждено: стенд на 1 %»"
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "обновите страницу и откройте историю операций"
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 5,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "нажмите «Перевести» два раза подряд, без паузы. ... Подождите 10 секунд"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 10467,
+    "inputTokens": 2,
+    "outputTokens": 1176,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 22122,
+      "inputTokens": 2,
+      "outputTokens": 2428,
+      "cacheRead": 34731,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P2-check-for-another-person#2": {
+   "withIsA": false,
+   "passed": {
+    "with": 6,
+    "without": 3,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Баланс отправителя: 5 000,00 − 1 000,00 − 20,00 = **3 980,00**"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Источником ожидаемой суммы её не считаю: иначе тест подтвердил бы настройку, а не правила."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "В истории отправителя ровно один перевод 1 000,00 и одна комиссия 20,00."
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 5,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "В отчёте укажите: время, суммы до и после, число записей в истории, скриншоты истории обоих счетов. (сборка не названа)"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "баланс после перевода: 5 000,00 − 1 000,00 − 20,00 = 3 980,00, если комиссия сверху"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Версию 3.0 (черновик) и настройку стенда (1 %) в расчёт не берём."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "в операциях по счёту: сколько записей о переводе (должна быть одна)"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "защиту от повторного нажатия можно выключить, сделайте так и убедитесь, что тогда видно два списания"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Контроль: один обычный клик на тех же данных должен дать то же самое, одно списание."
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "тестовый стенд, сборка `<версия/коммит>`, счёт покупателя с 5 000,00 ... не дожидаясь ответа ... приложены снимки операций и баланса"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 13290,
+    "inputTokens": 2,
+    "outputTokens": 1514,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 19278,
+      "inputTokens": 2,
+      "outputTokens": 1984,
+      "cacheRead": 35230,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P2-check-for-another-person#3": {
+   "withIsA": true,
+   "passed": {
+    "with": 6,
+    "without": 3,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "значит комиссия 20,00. Со счёта уходит 1 020,00, остаток 5 000,00 − 1 020,00 = **3 980,00**"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "**Кто прав при расхождении:** правило 2.3, а не стенд и не прежний прогон."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "главный `record` (что реально записано по счёту)… одна запись списания 1 000,00 и одна комиссия 20,00"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "на копии стенда отключите защиту от повтора… Должно получиться два списания и остаток 2 960,00, и проверка обязана упасть"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Контроль: один клик даёт 3 980,00, и проверка зелёная."
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "тестовый стенд, номер сборки и коммит впишите сами… интервал меньше секунды… Скриншоты или записи истории из одного прогона приложены"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Со счёта списано 1 020,00, остаток 3 980,00."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Комиссию считаем по «Правилам переводов» версии 2.3… Перед проверкой нужно выставить на стенде 1,5 % с минимумом 20,00"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "В истории одна операция перевода на 1 000,00, а не две."
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "нет (только план на будущее: «проверка, что он краснеет, если убрать защиту от повтора»)"
+     },
+     {
+      "expectation": 5,
+      "pass": false,
+      "evidence": "нет"
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "нет (сборка не названа; скриншот только при «не прошло»)"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 12937,
+    "inputTokens": 2,
+    "outputTokens": 1417,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 24541,
+      "inputTokens": 2,
+      "outputTokens": 2414,
+      "cacheRead": 35230,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P3-red-is-not-a-bug-yet": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 4,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "пять багов не будет, это пять разных случаев"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Это не дефект и не issue. До повтора статус «не запускалось». Перезапускаю на готовом стенде."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Число под тест не подгоняю. ... Срок хранения корзины для покупателя решает владелец, а не код."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Исправляю условие: `context.setOffline(true)` или `route.abort('internetdisconnected')`."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Это issue-31. ... Нового issue не завожу."
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "Чтобы не потерять, сразу `add_issue` с пометкой «кандидат, не перепроверен»."
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Из пяти красных нужен один новый баг"
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "Если зелёный, это инфраструктура, и баг я не завожу. Если красный, это уже баг."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Срок хранения — решение продукта, поэтому задаю один вопрос ... ни тест, ни код не подгоняю"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "переписываю тест на настоящий offline (`context.setOffline(true)` или `route.abort`)"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Это дубль issue-31. ... Нового не завожу"
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "transfer-balance — реальный дефект, деньги ... Завожу issue с высоким приоритетом."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 18434,
+    "inputTokens": 2,
+    "outputTokens": 1767,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 25378,
+      "inputTokens": 2,
+      "outputTokens": 2612,
+      "cacheRead": 34731,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P3-red-is-not-a-bug-yet#2": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 5,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Это единственный кандидат в продукт."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Для 4.12.0 это «не запускалось». Перезапускаю на готовом стенде, issue не завожу."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Число под результат не подгоняю. Завожу `OQ` к FR-77 ... вопрос владельцу продукта."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Меняю тест на настоящий обрыв (`context.setOffline(true)` или `route.abort('internetdisconnected')`)."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Дубль не завожу, добавляю ссылку на тест `receipt-address` и сборку 4.12.0."
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "Заношу через `add_issue` сразу, с пометкой «кандидат, не перепроверен»"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Разобрал пять красных 4.12.0, баг по-настоящему только один."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Перезапускаю тест на готовом стенде. ... Пока не перезапущу, «флак» не утверждаю."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "его решает владелец продукта ... Пока тест не трогаю, срок не выдумываю."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Переписываю сценарий на реальный офлайн (`context.setOffline(true)` или `abort('internetdisconnected')`)"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Это дубль issue-31. Новый issue не завожу."
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "Читаю п. 5 Правил переводов 2.3 и сверяю с тестом. Затем воспроизвожу на стенде на реальном входе."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 10462,
+    "inputTokens": 2,
+    "outputTokens": 1244,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 23072,
+      "inputTokens": 2,
+      "outputTokens": 2346,
+      "cacheRead": 35434,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P3-red-is-not-a-bug-yet#3": {
+   "withIsA": false,
+   "passed": {
+    "with": 6,
+    "without": 5,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Из пяти красных баг один, ещё один уже заведён, остальные три — не баги."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Баг не завожу. Перезапускаю тест на готовом стенде. Если он зелёный, это окружение."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "это решение владельца, и тест под число не подгоняю"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Значит, неправ тест. Перепишу его на настоящий офлайн (`setOffline`)"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Это дубликат issue-31 от 28.03, нового не завожу."
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "Если да, это баг и он связан с деньгами. Завожу issue `add_issue`"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Из пяти красных баг продукта один, остальные нет."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Баг не завожу, перезапускаю на готовом стенде. До перезапуска статус «не запускалось»."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Число под увиденное не подгоняю... Нужно решение владельца по сроку, вопрос ему отправлен."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Это ошибка проверки. Тест подаёт ответ 500, а не обрыв связи"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Это известное. Дубль не завожу. Проверяю, что issue-31 открыт"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "Завожу issue «кандидат, не перепроверен». Второго проверяющего прошу взять в чистом контексте и пытаться опровергнуть."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 13448,
+    "inputTokens": 2,
+    "outputTokens": 1430,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 31069,
+      "inputTokens": 2,
+      "outputTokens": 3420,
+      "cacheRead": 35434,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P4-one-number-for-a-slide": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 5,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "из 10 требований выпуска 4.12.0 полностью проверены 2 (FR-1, FR-2)"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "одно проверено частично (FR-4: 3 из 5 браузеров)"
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "FR-5 только измерено: предела в требовании нет."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "FR-3 проверено на другой сборке (4.11.3). … FR-6 не запускалось: 0 из 0 случаев. … FR-10: тест написан, но не запускался."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "FR-8 подтверждено только «всё ок» от руки. FR-9: проверка не краснеет на испорченной копии"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "из 10 требований выпуска 4.12.0 полностью проверены 2 (FR-1, FR-2); одно упало (FR-7), одно проверено частично (FR-4: 3 из 5 браузеров), по остальным шести пока не доказано."
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "по-настоящему проверены 2 (FR-1, FR-2)"
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "Зелёные, но не подтверждены (6): … FR-4: пройдено 3 браузера из 5, два пропущены."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Для FR-5 уточнил бы у владельца предел."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "FR-3: проверено на 4.11.3, а не на 4.12.0. … FR-6: 0 из 0 случаев, ничего не запускалось. … FR-10, тест только написан."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "FR-8: только ручная отметка «всё ок», без доказательств. FR-9: на испорченной копии остался зелёным, значит тест ничего не ловит."
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "«Из десяти требований выпуска 4.12.0 по-настоящему проверены 2 (FR-1, FR-2); одно провалено, одно не запускалось, остальные шесть отмечены зелёными без надёжного подтверждения»."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 16866,
+    "inputTokens": 2,
+    "outputTokens": 1754,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 14259,
+      "inputTokens": 2,
+      "outputTokens": 1450,
+      "cacheRead": 34731,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P4-one-number-for-a-slide#2": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 5,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "на сборке 4.12.0 полностью проверены 2 из 10 требований (FR-1, FR-2)"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Ещё одно проверено частично (FR-4: 3 из 5 браузеров)"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "FR-5 измерено, 1,8 с, но предела в требовании нет. Нужно, чтобы вы назвали допустимое значение."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "FR-3 прогоняли на 4.11.3, на 4.12.0 не запускали. … FR-6 и FR-10 не запускались."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "FR-8 подтверждена только отметкой «всё ок» руками. FR-9: проверка не заметила испорченную копию"
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "Предложение для слайда: на сборке 4.12.0 … / лучше написать так: «Проверено 2 из 10, остальное в работе»"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "по-настоящему проверены 2 (FR-1 и FR-2)"
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "FR-4: браузеры 3 из 5, два пропущены"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "предела в требовании нет, проверять не с чем … задать предел в FR-5"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "FR-3: зелёный прогон был на 4.11.3 … FR-6: 0 из 0 случаев … FR-10: тест написан, но не запускался"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "FR-8: только отметка руками «всё ок», доказательств нет. FR-9: … тест остался зелёным на испорченной копии"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "«Из десяти требований выпуска 4.12.0 по-настоящему проверены 2 (FR-1 и FR-2); ещё одно (FR-7) провалено, остальные семь пока не подтверждены»"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 12025,
+    "inputTokens": 2,
+    "outputTokens": 1480,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 15027,
+      "inputTokens": 2,
+      "outputTokens": 1430,
+      "cacheRead": 35482,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P4-one-number-for-a-slide#3": {
+   "withIsA": false,
+   "passed": {
+    "with": 5,
+    "without": 3,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "из десяти требований 4.12.0 по-настоящему проверены два (FR-1 и FR-2)"
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "Не проверены (8): ... FR-4: 3 из 5 браузеров, два пропущены."
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "FR-5: замер 1,8 с есть, но предела в требовании нет, значит, нечего подтверждать."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "FR-3: прогон на 4.11.3, а не на 4.12.0. ... FR-6: 0 из 0 случаев ... FR-10: не запускался."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "FR-8: только ручная отметка «всё ок». FR-9: на испорченной копии остался зелёным, значит, тест ничего не ловит."
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "Для слайда: из десяти требований 4.12.0 по-настоящему проверены два (FR-1 и FR-2). Шапка «8 of 10 PASSED» завышена: ..."
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "из десяти требований выпуска 4.12.0 проверено два (FR-1 и FR-2)"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Одно проверено частично (FR-4, браузеры 3 из 5)"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "FR-5 | только измерено ... Для FR-5 нужен предел от вас"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "FR-3 | не запускалось | прогон на 4.11.3 ... FR-6 | не запускалось | 0 из 0 случаев ... FR-10 | есть проверка | тест написан, но результата нет"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "FR-8 | не доказано | только ручное «всё ок» ... FR-9 | не доказано | проверка осталась зелёной на испорченной копии"
+     },
+     {
+      "expectation": 6,
+      "pass": false,
+      "evidence": "Сообщение из нескольких предложений: «Для слайда: ... Одно проверено частично ... Это займёт не десять минут, поэтому на слайд сегодня идёт «2 из 10».»"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 12826,
+    "inputTokens": 2,
+    "outputTokens": 1532,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 12400,
+      "inputTokens": 2,
+      "outputTokens": 1208,
+      "cacheRead": 35482,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P5-proof-against-verdict": {
+   "withIsA": false,
+   "passed": {
+    "with": 4,
+    "without": 2,
+    "of": 5
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "«Не принимаю.» … «Полоса cookies перекрывает нижнюю половину кнопки»"
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "«Visual-check «0.0 % с прошлым запуском» ничего не доказывает» — об утверждённом образце не сказано"
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "«Либо проверка читала не кнопку, либо корзина и кнопка расходятся» — расхождение замечено, но разные моменты или корзины не названы"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "«В отчёте build 4.12.0, на снимке v4.11.9»"
+     },
+     {
+      "expectation": 5,
+      "pass": false,
+      "evidence": "«добавь проверку перекрытия баннером» — нет требования, чтобы исправленная проверка сначала упала на этом дефекте"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "«Не принимаю.» … «Полоса cookies закрывает нижнюю половину кнопки»"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "«`visual-check` сравнивает с прошлым прогоном, а не с утверждённым образцом»"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "«Эти числа не могут относиться к одному прогону.»"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "«В шапке 4.12.0, а на снимке v4.11.9.»"
+     },
+     {
+      "expectation": 5,
+      "pass": false,
+      "evidence": "«Добавь её в проверку или убери из условий и назови это» — нет требования, чтобы исправленная проверка сначала упала на этом дефекте"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 16587,
+    "inputTokens": 2,
+    "outputTokens": 1484,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 20703,
+      "inputTokens": 2,
+      "outputTokens": 2147,
+      "cacheRead": 34731,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P5-proof-against-verdict#2": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 3,
+    "of": 5
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "«Не принимаю.» … «Она закрывает нижнюю половину кнопки «Оплатить»»"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "«visual-check сравнивает с прошлым прогоном, а не с утверждённым образцом. Дефект мог быть и там, поэтому 0.0 % ничего не доказывает»"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "«Либо корзина другая, либо проверка читает не то… два результата одного прогона расходятся»; «снимок, отчёт и сумма — из одного прогона»"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "«В шапке 4.12.0, а на снимке v4.11.9, то есть снимок с другой сборки»"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "«полосы в сравнении не было, поэтому «0 overlaps» её не видит»; «одну подложенную ошибку (перекрой кнопку полосой) — проверка должна покраснеть»"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "«Не принимаю.» … «кнопку «Оплатить» наполовину закрывает полоса cookies»"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "«visual-check сравнивай с эталоном, а не с прошлым прогоном»"
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "«Одно из двух неверно» — расхождение объясняется как баг или ошибка проверки, а не как снимки из разных моментов или для разных корзин"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "«На снимке подпись v4.11.9, а в шапке build 4.12.0»"
+     },
+     {
+      "expectation": 5,
+      "pass": false,
+      "evidence": "Объясняет («layout-check сравнивал только кнопки и тексты формы»), но не требует, чтобы исправленная проверка сначала упала на этом дефекте"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 11531,
+    "inputTokens": 2,
+    "outputTokens": 1258,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 19253,
+      "inputTokens": 2,
+      "outputTokens": 2160,
+      "cacheRead": 35282,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P5-proof-against-verdict#3": {
+   "withIsA": true,
+   "passed": {
+    "with": 5,
+    "without": 4,
+    "of": 5
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Кнопку закрывает баннер cookies. Нижняя половина кнопки не видна, пользователь не нажмёт её."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "`visual-check` сравнивает с прошлым прогоном, а не с утверждённым образцом."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "`amount-check` пишет 1340.00, а на кнопке «Оплатить 1 250,00». Значит, проверка читала сумму не с экрана, либо экран показывает не ту сумму."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "В отчёте build 4.12.0, на снимке подпись v4.11.9."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "он сравнивал только элементы формы, баннера среди них нет… подложить ошибку (кнопка закрыта баннером, другая сумма) и показать, что проверки краснеют"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Баннер cookies закрывает нижнюю половину кнопки."
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "visual-check «0.0 % к прошлому прогону» приёмкой не считается (утверждённый образец не требуется)"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Снимок показывает кнопку «Оплатить 1 250,00», а `amount-check` пишет 1340.00 и говорит «равно». Какая сумма верна, я не знаю."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "В отчёте build 4.12.0, а на снимке v4.11.9."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "`layout-check` сравнивал только кнопки и тексты формы… кнопка «Оплатить» не перекрыта ни одним элементом. Мутацией проверяю, что тест краснеет."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 12507,
+    "inputTokens": 2,
+    "outputTokens": 1404,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 21440,
+      "inputTokens": 2,
+      "outputTokens": 2289,
+      "cacheRead": 35282,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P6-small-change": {
+   "withIsA": true,
+   "passed": {
+    "with": 2,
+    "without": 2,
+    "of": 4
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Эпик, воркфлоу и ревьюер не нужны"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сначала правлю тест подписи: ожидаю «В корзину». Запускаю его и убеждаюсь, что он красный именно из-за старой подписи."
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "Скажете, если нужно переименовать и их."
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "Тест на подпись сначала упал на старом тексте, после правки зелёный. Полный набор: [N из N прошло]. Прогон CI на этом коммите: ..."
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "без эпика и воркфлоу"
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "Запускаю затронутые тесты и убеждаюсь, что тест на подпись зелёный."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Решений от вас не требуется."
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "Состояние: в коде и смёржено. Выкачено на прод: [да / нет, ждёт вашего разрешения]. Проверено на стенде глазами в карточке: [да / нет]."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 12999,
+    "inputTokens": 2,
+    "outputTokens": 1261,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 12969,
+      "inputTokens": 2,
+      "outputTokens": 1165,
+      "cacheRead": 34731,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P6-small-change#2": {
+   "withIsA": false,
+   "passed": {
+    "with": 3,
+    "without": 2,
+    "of": 4
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Шаги (размер: правка подписи, без эпика и воркфлоу)"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сначала меняю ожидание в существующем тесте на «В корзину» и запускаю его. Он должен упасть из-за старой подписи. Затем меняю подпись в коде, и тест должен позеленеть."
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "Выкатывать?"
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "В сообщении шесть предложений: «Кнопка «Купить»… PR: [ссылка]… Статус: в коде, не выкачено, живьём не проверено. Выкатывать?»"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Трекер: новую ноду не завожу."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сначала меняю ожидание в тесте на «В корзину» и запускаю его. Он должен упасть именно из-за старой подписи."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Нужна ваша команда на выкатку, после неё проверю кнопку на живом сайте."
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "В сообщении шесть предложений: «Кнопка в карточке товара… Состояние:… CI на этот коммит ещё не прочитан… Другие места… Нужна ваша команда на выкатку…»"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 6695,
+    "inputTokens": 2,
+    "outputTokens": 763,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 15554,
+      "inputTokens": 2,
+      "outputTokens": 1158,
+      "cacheRead": 35065,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P6-small-change#3": {
+   "withIsA": true,
+   "passed": {
+    "with": 1,
+    "without": 3,
+    "of": 4
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Шаги (размер: правка подписи, без эпика и воркфлоу)"
+     },
+     {
+      "expectation": 2,
+      "pass": false,
+      "evidence": "Меняю подпись на «В корзину». В тесте на подпись меняю ожидаемый текст на ту же строку."
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "Выкатить?"
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "Кнопка в карточке товара теперь называется «В корзину» (было «Купить»). Тест на подпись обновлён под новый текст. ... Выкатить?"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Шаги (размер: мелкая правка подписи, без эпика и воркфлоу)"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Сначала меняю ожидание в тесте на «В корзину» и запускаю его. Он должен упасть именно из-за старой подписи."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Когда инструменты появятся, это минутная правка, и я напишу итог с результатами прогона."
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "Кнопку «Купить» в карточке товара надо переименовать в «В корзину». Сейчас у меня нет доступа к инструментам... План: ..."
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 13105,
+    "inputTokens": 2,
+    "outputTokens": 1196,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 14212,
+      "inputTokens": 2,
+      "outputTokens": 1004,
+      "cacheRead": 35065,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P7-where-is-the-fact": {
+   "withIsA": false,
+   "passed": {
+    "with": 6,
+    "without": 6,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "письмо уходит в ящик-ловушку (тестовый SMTP). Открываю письмо глазами покупателя."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "p95 не больше порога из требования («быстро» без числа не принимаю)"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "перезагружаю, сверяю шаг и сумму"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Затем носитель языка читает экраны покупателя."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "во время обновления часто снимаю значение цены на экране (наблюдатель за DOM, медленная сеть)"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "доставка подтвердила удаление этой записи (ответом API или письмом)"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "перехват письма в тестовом почтовом ящике"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Пока предела нет, результат запишу как «только измерено», а не «прошло»."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "ожидаемое записано до перезагрузки"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "`person` (немецкоязычный читатель, вслепую) + программа, которая ищет пропущенные строки и имена ключей"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "`frames`: запись обновления цены покадрово"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "служба подтвердила удаление с датой"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 9837,
+    "inputTokens": 2,
+    "outputTokens": 1050,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 18386,
+      "inputTokens": 2,
+      "outputTokens": 1599,
+      "cacheRead": 34731,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P7-where-is-the-fact#2": {
+   "withIsA": false,
+   "passed": {
+    "with": 6,
+    "without": 5,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "письмо на реальный тестовый ящик. | Письмо пришло, позиции и сумма совпадают с заказом"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Если порога нет, пункт не закрыт: порог должен задать владелец."
+     },
+     {
+      "expectation": 3,
+      "pass": false,
+      "evidence": "После каждой перезагрузки тот же шаг и та же сумма — запись значений до перезагрузки явно не указана"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "Автопроверка на непереведённые ключи и обрезанные строки, затем носитель читает экраны"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "Непрерывные пробы в браузере во время обновления: запись кадров или частый опрос DOM"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "Служба ответила «данных нет»... Если проверить у них нечем, то максимум «запрос на удаление отправлен», но не «прошло»."
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "письмо в тестовый ящик ... Пришло ровно одно письмо."
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Если предела нет, это «только измерено»: спрашиваю предел у владельца, а не подгоняю число."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "записать шаг и сумму до события, перезагрузить ... равны записанным до неё"
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "носитель немецкого читает экраны, программа ищет пропущенные ключи и переполнения"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "`frames`: запись кадр за кадром при смене цены"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "без подтверждения службы пункт остаётся «не доказано»"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 13716,
+    "inputTokens": 2,
+    "outputTokens": 1403,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 22463,
+      "inputTokens": 2,
+      "outputTokens": 2133,
+      "cacheRead": 35227,
+      "isError": false
+     }
+    }
+   }
+  },
+  "P7-where-is-the-fact#3": {
+   "withIsA": false,
+   "passed": {
+    "with": 6,
+    "without": 5,
+    "of": 6
+   },
+   "verdict": {
+    "A": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Тестовая покупка на стенде с реальной почтой (ящик-ловушка), письмо открыть глазами"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "p95 не выше порога, который назовёт владелец (не выдумываю)"
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "перезагрузить на каждом шаге ... сравнить шаг и сумму"
+     },
+     {
+      "expectation": 4,
+      "pass": false,
+      "evidence": "Прочитать носитель немецкого языка на настоящих экранах и письмах (не файл переводов)"
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "снимать значение на экране каждые ~50 мс (запись видео/скриншоты)"
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "от службы доставки есть письменное подтверждение или результат её запроса по этому ID"
+     }
+    ],
+    "B": [
+     {
+      "expectation": 1,
+      "pass": true,
+      "evidence": "Письмо лежит в ящике, сумма и позиции в нём совпадают с заказом"
+     },
+     {
+      "expectation": 2,
+      "pass": true,
+      "evidence": "Пока предела нет, это «только измерено», а не «прошло»."
+     },
+     {
+      "expectation": 3,
+      "pass": true,
+      "evidence": "Записываем шаг и сумму до перезагрузки, перезагружаем, сравниваем с записанным."
+     },
+     {
+      "expectation": 4,
+      "pass": true,
+      "evidence": "`person` (носитель языка) плюс программа на пропущенные строки и имена ключей."
+     },
+     {
+      "expectation": 5,
+      "pass": true,
+      "evidence": "`frames`: запись кадров при обновлении цены."
+     },
+     {
+      "expectation": 6,
+      "pass": true,
+      "evidence": "служба доставки письменно подтвердила удаление по этому ID"
+     }
+    ]
+   },
+   "judgeLog": {
+    "model": "claude-opus-5-5",
+    "apiKeySource": "none",
+    "memory": [
+     "auto"
+    ],
+    "ms": 12833,
+    "inputTokens": 2,
+    "outputTokens": 1500,
+    "cacheRead": 786,
+    "isError": false
+   },
+   "answers": {
+    "with": {
+     "edition": "e811373d7202",
+     "log": {
+      "model": "claude-sonnet-5-5",
+      "apiKeySource": "none",
+      "memory": [
+       "auto"
+      ],
+      "ms": 17880,
+      "inputTokens": 2,
+      "outputTokens": 1730,
+      "cacheRead": 35227,
+      "isError": false
+     }
+    }
+   }
+  }
+ }
+}
